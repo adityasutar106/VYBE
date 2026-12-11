@@ -70,7 +70,7 @@ export function DashboardPage() {
 
   const recommendedEvents = events.filter((ev) =>
     user?.preferences?.length ? user.preferences.includes(ev.category) : ev.featured
-  ).slice(0, 2);
+  ).slice(0, 3);
 
   const firstName = user?.fullName?.split(' ')[0] || 'Member';
 
@@ -104,14 +104,14 @@ export function DashboardPage() {
           <div className="flex flex-wrap items-center gap-3">
             <Link
               to="/app/discover"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-crimson hover:bg-crimson-hover text-white text-xs sm:text-sm font-semibold transition-colors"
+              className="vybe-btn-interactive inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-crimson hover:bg-crimson-hover text-white text-xs sm:text-sm font-semibold"
             >
               <Compass className="w-4 h-4" />
               <span>Discover Events</span>
             </Link>
             <Link
               to="/app/tickets"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-burgundy hover:bg-burgundy-light border border-crimson/60 text-white text-xs sm:text-sm font-semibold transition-colors"
+              className="vybe-btn-interactive inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-burgundy hover:bg-burgundy-light border border-crimson/60 text-white text-xs sm:text-sm font-semibold"
             >
               <Ticket className="w-4 h-4 text-white" />
               <span>View Digital Tickets</span>
@@ -162,7 +162,7 @@ export function DashboardPage() {
             >
               <Link
                 to={stat.to}
-                className={`block h-full rounded-2xl p-5 transition-colors group border ${
+        className={`block h-full rounded-2xl p-5 vybe-card-interactive group border ${
                   idx === 0
                     ? 'bg-burgundy/40 border-crimson/50 hover:border-crimson'
                     : 'bg-surface-elevated border-edge hover:border-crimson/60'
@@ -170,10 +170,10 @@ export function DashboardPage() {
               >
                 <div className="flex items-center justify-between">
                   <Icon className={`w-5 h-5 ${idx === 0 || idx === 3 ? 'text-crimson-bright' : 'text-ink-secondary'}`} />
-                  <ArrowUpRight className="w-4 h-4 text-ink-muted group-hover:text-white transition-colors" />
+                  <ArrowUpRight className="w-4 h-4 text-ink-muted group-hover:text-white vybe-arrow-tr transition-colors" />
                 </div>
                 <p className="font-display text-3xl font-bold text-white mt-4 tabular-nums">
-                  <AnimatedCounter target={stat.value} duration={850} />
+                  <AnimatedCounter target={stat.value} duration={560} />
                 </p>
                 <p className="text-xs font-mono uppercase tracking-wider text-ink-secondary mt-1">
                   {stat.label}
@@ -218,14 +218,14 @@ export function DashboardPage() {
                 {bookings.slice(0, 4).map((b) => (
                   <div
                     key={b.id}
-                    className="p-4 rounded-xl bg-surface-elevated border border-edge hover:border-crimson/50 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                    className="group vybe-card-interactive p-4 rounded-xl bg-surface-elevated border border-edge hover:border-crimson/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                   >
                     <div className="flex items-center gap-4 min-w-0">
                       <div className="w-16 h-16 rounded-xl overflow-hidden border border-white/10 shrink-0">
                         <SmartImage
                           src={b.image}
                           alt={b.eventTitle}
-                          className="w-full h-full"
+                          className="w-full h-full transition-transform duration-500 group-hover:scale-105"
                         />
                       </div>
                       <div className="min-w-0">
@@ -281,8 +281,8 @@ export function DashboardPage() {
                 <BarChart3 className="w-4 h-4 text-crimson-bright" />
                 <span>Booking Spend (Q4 2026)</span>
               </h2>
-              <span className="font-mono text-sm font-bold text-white">
-                {formatPrice(totalCommittedSpend)}
+              <span className="font-mono text-sm font-bold text-white tabular-nums">
+                <AnimatedCounter target={totalCommittedSpend} prefix="₹" duration={580} />
               </span>
             </div>
 
@@ -290,13 +290,13 @@ export function DashboardPage() {
               {activitySeries.map((item, idx) => (
                 <div key={item.key} className="flex flex-col items-center justify-end h-full gap-2">
                   <span className="text-[10px] font-mono text-ink-secondary">
-                    {item.tickets} {item.tickets === 1 ? 'tkt' : 'tkts'}
+                    <AnimatedCounter target={item.tickets} duration={480} /> {item.tickets === 1 ? 'tkt' : 'tkts'}
                   </span>
                   <div className="w-full max-w-[44px] flex-1 flex items-end">
                     <motion.div
                       initial={{ height: 0 }}
                       animate={{ height: `${item.heightPct}%` }}
-                      transition={{ duration: 0.65, ease: EASE_EDITORIAL }}
+                      transition={{ duration: 0.52, delay: idx * 0.06, ease: EASE_EDITORIAL }}
                       title={`${item.label}: ${formatPrice(item.spend)}`}
                       className={`w-full rounded-t-lg transition-colors ${
                         item.spend > 0
@@ -337,13 +337,13 @@ export function DashboardPage() {
                   <Link
                     key={action.label}
                     to={action.to}
-                    className="flex items-center justify-between p-3 rounded-xl bg-surface-elevated hover:bg-burgundy/60 border border-edge text-sm font-medium text-white transition-colors"
+                    className="group vybe-btn-interactive flex items-center justify-between p-3 rounded-xl bg-surface-elevated hover:bg-burgundy/60 border border-edge text-sm font-medium text-white"
                   >
                     <span className="flex items-center gap-2.5">
                       <Icon className="w-4 h-4 text-crimson-bright" />
                       {action.label}
                     </span>
-                    <ArrowUpRight className="w-4 h-4 text-ink-muted" />
+                    <ArrowUpRight className="w-4 h-4 text-ink-muted group-hover:text-white vybe-arrow-tr" />
                   </Link>
                 );
               })}
@@ -398,7 +398,7 @@ export function DashboardPage() {
             No recommended events available right now.
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="vybe-event-grid">
             {recommendedEvents.map((ev, idx) => (
               <EventCard key={ev.id} event={ev} mode="app" index={idx} />
             ))}

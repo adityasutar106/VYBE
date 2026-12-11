@@ -32,9 +32,10 @@ export function SavedEventsPage() {
       {eventsError ? (
         <ApiErrorState message={eventsError} onRetry={retryLoadEvents} />
       ) : eventsLoading ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          <div className="h-80 rounded-2xl animate-pulse bg-surface-elevated" />
-          <div className="h-80 rounded-2xl animate-pulse bg-surface-elevated" />
+        <div className="vybe-event-grid">
+          <div className="h-[24rem] rounded-2xl animate-pulse bg-surface-elevated" />
+          <div className="h-[24rem] rounded-2xl animate-pulse bg-surface-elevated" />
+          <div className="h-[24rem] rounded-2xl animate-pulse bg-surface-elevated" />
         </div>
       ) : savedEvents.length === 0 ? (
         <div className="bg-plum-card border border-white/10 rounded-3xl py-16 px-6 text-center space-y-4">
@@ -53,7 +54,7 @@ export function SavedEventsPage() {
           </Link>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div className="vybe-event-grid">
           {savedEvents.map((event, idx) => (
             <EventCard key={event.id} event={event} mode="app" index={idx} />
           ))}

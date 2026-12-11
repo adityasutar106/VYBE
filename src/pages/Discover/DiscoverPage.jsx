@@ -156,7 +156,7 @@ export function DiscoverPage() {
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, ease: EASE_EDITORIAL }}
-              className="relative rounded-3xl overflow-hidden border border-edge min-h-[260px] flex items-end group"
+                className="vybe-card-interactive relative rounded-3xl overflow-hidden border border-edge min-h-[260px] flex items-end group"
             >
               <SmartImage
                 src={featuredEvent.bannerImage}
@@ -188,10 +188,10 @@ export function DiscoverPage() {
                 </div>
                 <Link
                   to={`/app/events/${featuredEvent.id}`}
-                  className="mt-4 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-crimson hover:bg-crimson-hover text-white text-xs font-semibold transition-colors"
+                  className="group/btn vybe-btn-interactive mt-4 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-crimson hover:bg-crimson-hover text-white text-xs font-semibold"
                 >
                   <span>View Featured Event</span>
-                  <ArrowUpRight className="w-3.5 h-3.5" />
+                  <ArrowUpRight className="w-3.5 h-3.5 vybe-arrow-tr" />
                 </Link>
               </div>
             </motion.div>
@@ -208,7 +208,7 @@ export function DiscoverPage() {
                     type="button"
                     onClick={() => scrollCarousel(-1)}
                     aria-label="Scroll picks left"
-                    className="w-8 h-8 rounded-full border border-white/20 flex items-center justify-center text-white hover:border-crimson hover:bg-crimson transition-colors"
+                    className="vybe-btn-interactive w-8 h-8 rounded-full border border-white/20 flex items-center justify-center text-white hover:border-crimson hover:bg-crimson"
                   >
                     <ChevronLeft className="w-4 h-4" />
                   </button>
@@ -216,7 +216,7 @@ export function DiscoverPage() {
                     type="button"
                     onClick={() => scrollCarousel(1)}
                     aria-label="Scroll picks right"
-                    className="w-8 h-8 rounded-full border border-white/20 flex items-center justify-center text-white hover:border-crimson hover:bg-crimson transition-colors"
+                    className="vybe-btn-interactive w-8 h-8 rounded-full border border-white/20 flex items-center justify-center text-white hover:border-crimson hover:bg-crimson"
                   >
                     <ChevronRight className="w-4 h-4" />
                   </button>
@@ -231,7 +231,7 @@ export function DiscoverPage() {
                   <Link
                     key={item.id}
                     to={`/app/events/${item.id}`}
-                    className="snap-start shrink-0 w-72 sm:w-80 rounded-2xl overflow-hidden bg-plum border border-edge hover:border-crimson transition-colors group"
+                    className="vybe-card-interactive snap-start shrink-0 w-72 sm:w-80 rounded-2xl overflow-hidden bg-plum border border-edge hover:border-crimson group"
                   >
                     <div className="relative h-36 overflow-hidden">
                       <SmartImage
@@ -272,11 +272,11 @@ export function DiscoverPage() {
               onRetry={() => setReloadKey((k) => k + 1)}
             />
           ) : loading ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="vybe-event-grid">
               {Array.from({ length: 4 }).map((_, idx) => (
                 <div
                   key={idx}
-                  className="h-96 rounded-2xl animate-pulse bg-plum-card"
+                  className="h-[24rem] rounded-2xl animate-pulse bg-plum-card"
                 />
               ))}
             </div>
@@ -301,7 +301,7 @@ export function DiscoverPage() {
           ) : (
             <motion.div
               layout
-              className="grid grid-cols-1 md:grid-cols-2 gap-8"
+              className="vybe-event-grid"
             >
               {events.map((event, idx) => (
                 <EventCard key={event.id} event={event} mode="app" index={idx} />

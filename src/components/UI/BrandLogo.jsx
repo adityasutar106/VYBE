@@ -1,6 +1,12 @@
 import { Link } from 'react-router-dom';
+import { VybeSoundwave } from './VybeSoundwave';
 
-export function BrandLogo({ to = '/', size = 'md', showTagline = false }) {
+export function BrandLogo({
+  to = '/',
+  size = 'md',
+  showTagline = false,
+  showWave = false,
+}) {
   const sizes = {
     sm: { box: 'w-7 h-7', text: 'text-lg' },
     md: { box: 'w-8 h-8', text: 'text-xl' },
@@ -22,8 +28,11 @@ export function BrandLogo({ to = '/', size = 'md', showTagline = false }) {
         </svg>
       </div>
       <div className="flex flex-col leading-none">
-        <span className={`font-display font-bold tracking-tight text-white ${s.text}`}>
-          VYBE<span className="text-crimson-bright">.</span>
+        <span className={`font-display font-bold tracking-tight text-white inline-flex items-center gap-2 ${s.text}`}>
+          <span>
+            VYBE<span className="text-crimson-bright">.</span>
+          </span>
+          {showWave && <VybeSoundwave size="sm" />}
         </span>
         {showTagline && (
           <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-ink-secondary mt-0.5">

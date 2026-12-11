@@ -165,21 +165,38 @@ export function EventDetailsPage() {
         </button>
       </div>
 
-      {/* Large Cinematic Event Banner */}
-      <div className="relative rounded-3xl overflow-hidden border border-white/15 min-h-[340px] sm:min-h-[430px] flex items-end">
+      {/* Large Cinematic Event Banner with Spotlight Reveal */}
+      <motion.div
+        initial={{ opacity: 0.72, clipPath: 'circle(24% at 50% 42%)' }}
+        animate={{ opacity: 1, clipPath: 'circle(135% at 50% 42%)' }}
+        transition={{ duration: 0.68, ease: EASE_EDITORIAL }}
+        className="vybe-photo-frame relative rounded-3xl overflow-hidden border border-white/15 min-h-[340px] sm:min-h-[430px] flex items-end"
+      >
         <motion.div
-          initial={{ scale: 1.06 }}
+          initial={{ scale: 1.07 }}
           animate={{ scale: 1 }}
-          transition={{ duration: 0.9, ease: EASE_EDITORIAL }}
-          className="absolute inset-0"
+          transition={{ duration: 0.72, ease: EASE_EDITORIAL }}
+          className="absolute inset-0 will-change-transform"
         >
           <SmartImage
             src={event.bannerImage || event.image}
             alt={event.title}
             eager
-            className="w-full h-full"
+            className="w-full h-full vybe-image-cinematic"
           />
         </motion.div>
+        {/* Subtle Stage Spotlight Cone */}
+        <motion.div
+          aria-hidden="true"
+          initial={{ opacity: 0.7 }}
+          animate={{ opacity: 0.25 }}
+          transition={{ duration: 0.9, ease: EASE_EDITORIAL }}
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(ellipse 65% 55% at 50% 25%, rgba(255,255,255,0.14) 0%, rgba(165,0,50,0.08) 45%, transparent 78%)',
+          }}
+        />
         <div className="absolute inset-0 bg-gradient-to-t from-[#1B1B1D] via-[#1B1B1D]/60 to-transparent" />
 
         <div className="relative z-10 p-6 sm:p-10 w-full">
@@ -203,7 +220,7 @@ export function EventDetailsPage() {
             {event.subtitle}
           </p>
         </div>
-      </div>
+      </motion.div>
 
       {/* Main Content + Ticket Pricing & Sticky Booking Summary */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -266,7 +283,7 @@ export function EventDetailsPage() {
                     aria-checked={active}
                     whileTap={{ scale: 0.99 }}
                     onClick={() => setSelectedTierId(tier.id)}
-                    className={`w-full text-left p-5 sm:p-6 rounded-2xl border-2 transition-all duration-200 ${
+                    className={`w-full text-left p-5 sm:p-6 rounded-2xl border-2 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_10px_24px_rgba(80,11,32,0.16)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson ${
                       active
                         ? 'bg-burgundy/65 border-crimson'
                         : 'bg-plum border-edge hover:border-white/30'
@@ -444,7 +461,7 @@ export function EventDetailsPage() {
                 type="button"
                 onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                 aria-label="Decrease quantity"
-                className="w-9 h-9 rounded-full border border-white/20 bg-charcoal flex items-center justify-center text-white hover:border-crimson hover:bg-crimson transition-colors"
+                className="vybe-btn-interactive w-9 h-9 rounded-full border border-white/20 bg-charcoal flex items-center justify-center text-white hover:border-crimson hover:bg-crimson"
               >
                 <Minus className="w-3.5 h-3.5" />
               </button>
@@ -464,7 +481,7 @@ export function EventDetailsPage() {
                 type="button"
                 onClick={() => setQuantity((q) => Math.min(8, q + 1))}
                 aria-label="Increase quantity"
-                className="w-9 h-9 rounded-full border border-white/20 bg-charcoal flex items-center justify-center text-white hover:border-crimson hover:bg-crimson transition-colors"
+                className="vybe-btn-interactive w-9 h-9 rounded-full border border-white/20 bg-charcoal flex items-center justify-center text-white hover:border-crimson hover:bg-crimson"
               >
                 <Plus className="w-3.5 h-3.5" />
               </button>
@@ -500,10 +517,10 @@ export function EventDetailsPage() {
           <button
             type="button"
             onClick={handleProceedToBooking}
-            className="w-full inline-flex items-center justify-center gap-2 py-4 rounded-full bg-crimson hover:bg-crimson-hover text-white font-semibold text-sm transition-colors"
+            className="group vybe-btn-interactive w-full inline-flex items-center justify-center gap-2 py-4 rounded-full bg-crimson hover:bg-crimson-hover text-white font-semibold text-sm"
           >
             <span>Continue to Booking — {formatPrice(totalWithFee)}</span>
-            <ArrowRight className="w-4 h-4" />
+            <ArrowRight className="w-4 h-4 vybe-arrow-r" />
           </button>
 
           <p className="text-[11px] text-center text-ink-secondary">
@@ -516,7 +533,7 @@ export function EventDetailsPage() {
       {related.length > 0 && (
         <section className="pt-8 border-t border-white/10 space-y-5">
           <h2 className="font-display text-2xl font-bold text-white">Related Experiences</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="vybe-event-grid">
             {related.map((ev, idx) => (
               <EventCard key={ev.id} event={ev} mode="app" index={idx} />
             ))}

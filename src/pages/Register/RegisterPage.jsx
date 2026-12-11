@@ -82,7 +82,7 @@ export function RegisterPage() {
               src="https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?auto=format&fit=crop&w=1000&q=80"
               alt="Live indie musician performing on stage"
               eager
-              className="absolute inset-0 w-full h-full opacity-55"
+              className="absolute inset-0 w-full h-full opacity-55 vybe-image-cinematic"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[#1B1B1D] via-[#500B20]/50 to-transparent" />
 

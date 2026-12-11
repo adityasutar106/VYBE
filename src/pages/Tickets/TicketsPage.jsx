@@ -99,10 +99,10 @@ export function TicketsPage() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.45, delay: Math.min(idx * 0.07, 0.3), ease: EASE_EDITORIAL }}
                 whileHover={{ y: -3 }}
-                className="rounded-3xl overflow-hidden bg-plum border border-edge hover:border-crimson/70 transition-colors flex flex-col"
+                className="group vybe-card-interactive rounded-3xl overflow-hidden bg-plum border border-edge hover:border-crimson/70 flex flex-col"
               >
                 <div className="relative h-40 overflow-hidden">
-                  <SmartImage src={pass.image} alt={pass.eventTitle} className="w-full h-full" />
+                  <SmartImage src={pass.image} alt={pass.eventTitle} className="w-full h-full transition-transform duration-500 group-hover:scale-[1.04]" />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#29252E]/90 via-[#29252E]/35 to-transparent" />
                   <div className="absolute top-4 left-5 right-5 flex items-center justify-between">
                     <span className="px-3 py-1 rounded-full bg-crimson text-white text-[11px] font-mono font-bold uppercase">

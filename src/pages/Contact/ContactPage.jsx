@@ -1,7 +1,13 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Mail, Phone, MapPin, Clock, Send, CheckCircle2 } from 'lucide-react';
-import { EASE_EDITORIAL } from '../../utils/motion';
+import {
+  DURATION_BASE,
+  EASE_EDITORIAL,
+  VIEWPORT_ONCE,
+  cardItemVariant,
+  staggerContainer,
+} from '../../utils/motion';
 
 export function ContactPage() {
   const [form, setForm] = useState({ name: '', email: '', subject: '', message: '' });
@@ -59,7 +65,13 @@ export function ContactPage() {
         </motion.div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
-          <div className="lg:col-span-5 space-y-5">
+          <motion.div
+            variants={staggerContainer}
+            initial="hidden"
+            whileInView="visible"
+            viewport={VIEWPORT_ONCE}
+            className="lg:col-span-5 space-y-5"
+          >
             {[
               {
                 icon: Mail,
@@ -88,8 +100,12 @@ export function ContactPage() {
             ].map((item) => {
               const Icon = item.icon;
               return (
-                <div key={item.label} className="bg-plum-card border border-white/10 rounded-2xl p-5 flex items-start gap-4">
-                  <div className="w-10 h-10 rounded-xl bg-burgundy border border-crimson/50 text-white flex items-center justify-center shrink-0">
+                <motion.div
+                  key={item.label}
+                  variants={cardItemVariant}
+                  className="group vybe-card-interactive bg-plum-card border border-white/10 hover:border-crimson/55 rounded-2xl p-5 flex items-start gap-4"
+                >
+                  <div className="w-10 h-10 rounded-xl bg-burgundy border border-crimson/50 text-white flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105 group-hover:bg-crimson">
                     <Icon className="w-4 h-4" />
                   </div>
                   <div>
@@ -101,12 +117,18 @@ export function ContactPage() {
                     </p>
                     <p className="mt-0.5 text-xs text-ink-secondary">{item.sub}</p>
                   </div>
-                </div>
+                </motion.div>
               );
             })}
-          </div>
+          </motion.div>
 
-          <div className="lg:col-span-7">
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={VIEWPORT_ONCE}
+            transition={{ duration: DURATION_BASE, delay: 0.08, ease: EASE_EDITORIAL }}
+            className="lg:col-span-7"
+          >
             <div className="bg-plum-card border border-white/10 rounded-3xl p-6 sm:p-10">
               {submitted ? (
                 <motion.div
@@ -198,15 +220,15 @@ export function ContactPage() {
 
                   <button
                     type="submit"
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-crimson text-white text-sm font-semibold hover:bg-crimson-hover transition-colors"
+                    className="group vybe-btn-interactive w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-crimson text-white text-sm font-semibold hover:bg-crimson-hover"
                   >
                     <span>Send Message</span>
-                    <Send className="w-4 h-4" />
+                    <Send className="w-4 h-4 vybe-arrow-r" />
                   </button>
                 </form>
               )}
             </div>
-          </div>
+          </motion.div>
         </div>
       </div>
     </div>

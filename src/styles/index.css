@@ -28,6 +28,16 @@
     color: var(--color-text-primary);
   }
 
+  button:focus-visible,
+  a[href]:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--color-background), 0 0 0 4px var(--color-crimson);
+  }
+
+  button:not(:disabled):active {
+    filter: brightness(0.94);
+  }
+
   h1, h2, h3, h4, h5, h6 {
     font-family: 'Space Grotesk', sans-serif;
     letter-spacing: -0.025em;
@@ -78,6 +88,248 @@
   .animate-vybe-marquee:hover {
     animation-play-state: paused;
   }
+
+  .vybe-btn-interactive {
+    transition: background-color 200ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 200ms cubic-bezier(0.22, 1, 0.36, 1),
+      color 200ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .vybe-card-interactive {
+    position: relative;
+    isolation: isolate;
+    transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 260ms cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 260ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .vybe-card-interactive::before {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    left: 18px;
+    right: 18px;
+    height: 1px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, transparent, rgba(165, 0, 50, 0.62), transparent);
+    opacity: 0;
+    transition: opacity 260ms cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .vybe-card-interactive:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.28),
+        0 0 22px rgba(80, 11, 32, 0.16), inset 0 1px rgba(165, 0, 50, 0.16);
+    }
+
+    .vybe-card-interactive:hover::before {
+      opacity: 1;
+    }
+  }
+
+  .vybe-card-interactive:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px #1B1B1D, 0 0 0 4px #A50032;
+  }
+
+  @media (hover: none) {
+    .vybe-card-interactive:active {
+      transform: translateY(-1px) scale(0.995);
+      box-shadow: 0 8px 18px rgba(80, 11, 32, 0.2);
+    }
+
+    .vybe-photo-frame:active .vybe-image-detail,
+    .vybe-photo-frame:active .vybe-image-detail-left,
+    .vybe-photo-frame:active .vybe-image-detail-right {
+      transform: scale(1.035);
+    }
+  }
+
+  .vybe-carousel {
+    scrollbar-width: thin;
+    overscroll-behavior-inline: contain;
+    -webkit-overflow-scrolling: touch;
+    scroll-behavior: smooth;
+  }
+
+  .vybe-carousel > * {
+    min-width: 0;
+  }
+
+  .vybe-event-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+    align-items: stretch;
+  }
+
+  @media (min-width: 640px) {
+    .vybe-event-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .vybe-event-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .vybe-feature-row {
+    position: relative;
+    transition: background-color 260ms cubic-bezier(0.22, 1, 0.36, 1),
+      color 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .vybe-feature-row::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 18%;
+    bottom: 18%;
+    width: 2px;
+    border-radius: 999px;
+    background: #A50032;
+    transform: scaleY(0);
+    transform-origin: center;
+    transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .vybe-feature-row:hover::before,
+  .vybe-feature-row:focus-within::before {
+    transform: scaleY(1);
+  }
+
+  .vybe-photo-frame {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .vybe-photo-frame::after {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    background: radial-gradient(ellipse at 75% 20%, rgba(165, 0, 50, 0.2), transparent 58%);
+    opacity: 0;
+    transition: opacity 360ms cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+  }
+
+  .vybe-image-cinematic {
+    animation: vybe-cinematic-drift 28s ease-in-out infinite alternate;
+    transform-origin: center;
+  }
+
+  .vybe-image-detail,
+  .vybe-image-detail-left,
+  .vybe-image-detail-right {
+    transition: transform 500ms cubic-bezier(0.22, 1, 0.36, 1),
+      filter 500ms cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .vybe-photo-frame:hover::after {
+      opacity: 1;
+    }
+
+    .vybe-photo-frame:hover .vybe-image-detail {
+      transform: scale(1.04);
+      filter: saturate(1.04);
+    }
+
+    .vybe-photo-frame:hover .vybe-image-detail-left {
+      transform: translateX(-0.6%) scale(1.04);
+      filter: saturate(1.04);
+    }
+
+    .vybe-photo-frame:hover .vybe-image-detail-right {
+      transform: translateX(0.6%) scale(1.04);
+      filter: saturate(1.04);
+    }
+
+    .vybe-photo-frame:hover .vybe-image-cinematic {
+      filter: saturate(1.04);
+    }
+  }
+
+  .vybe-image-detail-left,
+  .vybe-image-detail-right {
+    transform: scale(1.01);
+  }
+
+  .vybe-btn-interactive:active {
+    transform: scale(0.98);
+  }
+
+  .vybe-btn-interactive:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px #1B1B1D, 0 0 0 4px #A50032;
+  }
+
+  .vybe-arrow-tr {
+    transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .group:hover .vybe-arrow-tr,
+  .group\/btn:hover .vybe-arrow-tr {
+    transform: translate(2px, -2px);
+  }
+
+  .vybe-arrow-r {
+    transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .group:hover .vybe-arrow-r,
+  .group\/btn:hover .vybe-arrow-r {
+    transform: translateX(3px);
+  }
+
+  .vybe-crimson-sweep {
+    background: linear-gradient(
+      112deg,
+      transparent 32%,
+      rgba(165, 0, 50, 0.24) 47%,
+      rgba(255, 255, 255, 0.12) 51%,
+      transparent 66%
+    );
+    animation: vybe-crimson-sweep 5.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
+
+  .vybe-crimson-sweep-once {
+    background: linear-gradient(
+      112deg,
+      transparent 30%,
+      rgba(165, 0, 50, 0.26) 47%,
+      rgba(255, 255, 255, 0.14) 51%,
+      transparent 68%
+    );
+    animation: vybe-crimson-sweep-once 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
+  }
+}
+
+@keyframes vybe-crimson-sweep {
+  0%, 28% {
+    transform: translate3d(-120%, 0, 0);
+  }
+  58%, 100% {
+    transform: translate3d(240%, 0, 0);
+  }
+}
+
+@keyframes vybe-crimson-sweep-once {
+  0% {
+    transform: translate3d(-110%, 0, 0);
+  }
+  100% {
+    transform: translate3d(240%, 0, 0);
+  }
 }
 
 @keyframes vybe-marquee {
@@ -89,9 +341,27 @@
   }
 }
 
+@keyframes vybe-cinematic-drift {
+  from { transform: scale(1.015) translate3d(-0.2%, 0, 0); }
+  to { transform: scale(1.055) translate3d(0.2%, -0.2%, 0); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  .vybe-carousel {
+    scroll-behavior: auto;
+  }
+  .vybe-image-cinematic {
+    animation: none !important;
+    transform: none !important;
+  }
+  .vybe-image-detail,
+  .vybe-image-detail-left,
+  .vybe-image-detail-right {
+    transform: none !important;
+    filter: none !important;
   }
   *,
   *::before,

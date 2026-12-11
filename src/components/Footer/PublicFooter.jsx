@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { AnimatePresence, motion } from 'framer-motion';
 import { Instagram, Twitter, Linkedin, Youtube, Mail, Phone, MapPin, X } from 'lucide-react';
 import { BrandLogo } from '../UI/BrandLogo';
 import { useAppData } from '../../context/AppDataContext';
 import { useAuth } from '../../context/AuthContext';
+import { DURATION_FAST, EASE_EDITORIAL } from '../../utils/motion';
 
 export function PublicFooter() {
   const [legalModal, setLegalModal] = useState(null);
@@ -164,65 +166,77 @@ export function PublicFooter() {
         </div>
       </div>
 
-      {legalModal && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
-        >
-          <div className="bg-plum-card border border-white/15 rounded-2xl max-w-lg w-full p-6 sm:p-8 relative">
-            <button
-              type="button"
-              onClick={() => setLegalModal(null)}
-              aria-label="Close legal dialog"
-              className="absolute top-5 right-5 p-1.5 rounded-lg text-ink-secondary hover:text-white hover:bg-white/10"
+      <AnimatePresence>
+        {legalModal && (
+          <motion.div
+            role="dialog"
+            aria-modal="true"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: DURATION_FAST, ease: EASE_EDITORIAL }}
+            className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96, y: 8 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 8 }}
+              transition={{ duration: DURATION_FAST, ease: EASE_EDITORIAL }}
+              className="bg-plum-card border border-white/15 rounded-2xl max-w-lg w-full p-6 sm:p-8 relative"
             >
-              <X className="w-5 h-5" />
-            </button>
-            <span className="text-xs font-mono uppercase tracking-[0.2em] text-crimson-bright">
-              VYBE Legal Notice
-            </span>
-            <h3 className="font-display text-2xl font-bold text-white mt-2">
-              {legalModal === 'privacy' ? 'Privacy Policy' : 'Terms & Conditions'}
-            </h3>
-            <div className="mt-4 space-y-3 text-sm text-ink-secondary leading-relaxed">
-              {legalModal === 'privacy' ? (
-                <>
-                  <p>
-                    VYBE stores demonstration profile, saved event, and mock booking records solely
-                    inside your browser’s local storage to power the frontend experience.
-                  </p>
-                  <p>
-                    No personal payment credentials are collected or transmitted to external servers
-                    in this preview release.
-                  </p>
-                </>
-              ) : (
-                <>
-                  <p>
-                    Event listings, ticket tier allocations, and digital ticket cards displayed on
-                    VYBE represent a structured frontend prototype designed for future relational
-                    database integration.
-                  </p>
-                  <p>
-                    Simulated booking confirmations and decorative QR visual placeholders are for
-                    demonstration only and do not constitute valid venue entry passes.
-                  </p>
-                </>
-              )}
-            </div>
-            <div className="mt-6 flex justify-end">
               <button
                 type="button"
                 onClick={() => setLegalModal(null)}
-                className="px-5 py-2 rounded-full bg-crimson text-white text-sm font-semibold hover:bg-crimson-hover transition-colors"
+                aria-label="Close legal dialog"
+                className="vybe-btn-interactive absolute top-5 right-5 p-1.5 rounded-lg text-ink-secondary hover:text-white hover:bg-white/10"
               >
-                Close
+                <X className="w-5 h-5" />
               </button>
-            </div>
-          </div>
-        </div>
-      )}
+              <span className="text-xs font-mono uppercase tracking-[0.2em] text-crimson-bright">
+                VYBE Legal Notice
+              </span>
+              <h3 className="font-display text-2xl font-bold text-white mt-2">
+                {legalModal === 'privacy' ? 'Privacy Policy' : 'Terms & Conditions'}
+              </h3>
+              <div className="mt-4 space-y-3 text-sm text-ink-secondary leading-relaxed">
+                {legalModal === 'privacy' ? (
+                  <>
+                    <p>
+                      VYBE stores demonstration profile, saved event, and mock booking records solely
+                      inside your browser’s local storage to power the frontend experience.
+                    </p>
+                    <p>
+                      No personal payment credentials are collected or transmitted to external servers
+                      in this preview release.
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <p>
+                      Event listings, ticket tier allocations, and digital ticket cards displayed on
+                      VYBE represent a structured frontend prototype designed for future relational
+                      database integration.
+                    </p>
+                    <p>
+                      Simulated booking confirmations and decorative QR visual placeholders are for
+                      demonstration only and do not constitute valid venue entry passes.
+                    </p>
+                  </>
+                )}
+              </div>
+              <div className="mt-6 flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => setLegalModal(null)}
+                  className="vybe-btn-interactive px-5 py-2 rounded-full bg-crimson text-white text-sm font-semibold hover:bg-crimson-hover"
+                >
+                  Close
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </footer>
   );
 }

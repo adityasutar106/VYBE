@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { EASE_EDITORIAL } from '../../utils/motion';
+import { DURATION_REVEAL, EASE_EDITORIAL, VIEWPORT_ONCE } from '../../utils/motion';
 
 export function SectionHeader({
   title,
@@ -12,10 +12,10 @@ export function SectionHeader({
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 18 }}
+      initial={{ opacity: 0, y: 16 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.25 }}
-      transition={{ duration: 0.55, ease: EASE_EDITORIAL }}
+      viewport={VIEWPORT_ONCE}
+      transition={{ duration: DURATION_REVEAL, ease: EASE_EDITORIAL }}
       className={`flex flex-col ${
         centered
           ? 'items-center text-center max-w-3xl mx-auto'

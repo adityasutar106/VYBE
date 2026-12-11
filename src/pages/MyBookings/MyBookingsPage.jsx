@@ -88,7 +88,7 @@ export function MyBookingsPage() {
           {filtered.map((b) => (
             <article
               key={b.id}
-              className="bg-plum-card border border-white/10 rounded-2xl p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-6"
+              className="vybe-card-interactive bg-plum-card border border-white/10 rounded-2xl p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-6"
             >
               <div className="flex flex-col sm:flex-row sm:items-center gap-5 min-w-0">
                 <SmartImage

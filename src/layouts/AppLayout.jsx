@@ -15,11 +15,12 @@ import {
   ChevronRight,
   ExternalLink,
 } from 'lucide-react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, LayoutGroup, motion } from 'framer-motion';
 import { BrandLogo } from '../components/UI/BrandLogo';
 import { SmartImage } from '../components/UI/SmartImage';
 import { useAuth } from '../context/AuthContext';
 import { useAppData } from '../context/AppDataContext';
+import { EASE_EDITORIAL } from '../utils/motion';
 
 const APP_NAV_ITEMS = [
   { label: 'Dashboard', to: '/app', icon: LayoutDashboard, end: true },
@@ -54,50 +55,72 @@ export function AppLayout() {
     setQuickQuery('');
   };
 
-  const renderNavLinks = (onItemClick) => (
-    <nav aria-label="Application Sidebar" className="space-y-1.5">
-      {APP_NAV_ITEMS.map((item) => {
-        const Icon = item.icon;
-        const badge =
-          item.label === 'Saved Events'
-            ? savedEventIds.length
-            : item.label === 'My Bookings'
-            ? upcomingCount
-            : null;
+  const renderNavLinks = (onItemClick, groupId = 'desktop-sidebar-nav') => (
+    <LayoutGroup id={groupId}>
+      <nav aria-label="Application Sidebar" className="space-y-1.5">
+        {APP_NAV_ITEMS.map((item) => {
+          const Icon = item.icon;
+          const badge =
+            item.label === 'Saved Events'
+              ? savedEventIds.length
+              : item.label === 'My Bookings'
+              ? upcomingCount
+              : null;
 
-        return (
-          <NavLink
-            key={item.label}
-            to={item.to}
-            end={item.end}
-            onClick={onItemClick}
-            className={({ isActive }) => {
-              const active =
-                item.to.includes('?view=categories')
-                  ? window.location.search.includes('view=categories')
-                  : item.to === '/app/discover'
-                  ? isActive && !window.location.search.includes('view=categories')
-                  : isActive;
-              return `flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors duration-200 ${
-                active
-                  ? 'bg-burgundy text-white font-semibold border-l-4 border-crimson'
-                  : 'text-ink-secondary hover:text-white hover:bg-surface-elevated'
-              }`;
-            }}
-          >
-            <span className="flex items-center gap-3">
-              <Icon className="w-4 h-4 shrink-0" />
-              <span>{item.label}</span>
-            </span>
-            {badge !== null && badge > 0 && (
-              <span className="px-2 py-0.5 rounded-full text-[11px] font-mono bg-black/25 text-white">
-                {badge}
-              </span>
-            )}
-          </NavLink>
-        );
-      })}
-    </nav>
+          return (
+            <NavLink
+              key={item.label}
+              to={item.to}
+              end={item.end}
+              onClick={onItemClick}
+              className={({ isActive }) => {
+                const active =
+                  item.to.includes('?view=categories')
+                    ? location.search.includes('view=categories')
+                    : item.to === '/app/discover'
+                    ? isActive && !location.search.includes('view=categories')
+                    : isActive;
+                return `relative flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson ${
+                  active
+                    ? 'text-white font-semibold'
+                    : 'text-ink-secondary hover:text-white hover:bg-surface-elevated/80'
+                }`;
+              }}
+            >
+              {({ isActive }) => {
+                const active =
+                  item.to.includes('?view=categories')
+                    ? location.search.includes('view=categories')
+                    : item.to === '/app/discover'
+                    ? isActive && !location.search.includes('view=categories')
+                    : isActive;
+
+                return (
+                  <>
+                    {active && (
+                      <motion.span
+                        layoutId={`${groupId}-active-bg`}
+                        transition={{ duration: 0.24, ease: EASE_EDITORIAL }}
+                        className="absolute inset-0 rounded-xl bg-burgundy border-l-4 border-crimson -z-10"
+                      />
+                    )}
+                    <span className="relative z-10 flex items-center gap-3">
+                      <Icon className="w-4 h-4 shrink-0" />
+                      <span>{item.label}</span>
+                    </span>
+                    {badge !== null && badge > 0 && (
+                      <span className="relative z-10 px-2 py-0.5 rounded-full text-[11px] font-mono bg-black/25 text-white">
+                        {badge}
+                      </span>
+                    )}
+                  </>
+                );
+              }}
+            </NavLink>
+          );
+        })}
+      </nav>
+    </LayoutGroup>
   );
 
   return (
@@ -125,10 +148,10 @@ export function AppLayout() {
             </p>
             <Link
               to="/app/booking"
-              className="w-full inline-flex items-center justify-center gap-1.5 py-2 rounded-xl bg-crimson hover:bg-crimson-hover text-white text-xs font-semibold transition-colors"
+              className="group vybe-btn-interactive w-full inline-flex items-center justify-center gap-1.5 py-2 rounded-xl bg-crimson hover:bg-crimson-hover text-white text-xs font-semibold"
             >
               <span>Fast Ticket Checkout</span>
-              <ChevronRight className="w-3.5 h-3.5" />
+              <ChevronRight className="w-3.5 h-3.5 vybe-arrow-r" />
             </Link>
           </div>
         </div>
@@ -182,7 +205,7 @@ export function AppLayout() {
                 </button>
               </div>
               <div className="flex-1 overflow-y-auto p-4">
-                {renderNavLinks(() => setSidebarOpen(false))}
+                {renderNavLinks(() => setSidebarOpen(false), 'mobile-sidebar-nav')}
               </div>
               <div className="p-4 border-t border-white/10 space-y-2">
                 <Link

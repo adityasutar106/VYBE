@@ -138,21 +138,31 @@ export function BookingPage() {
 
   if (confirmedBooking) {
     return (
-      <div className="max-w-2xl mx-auto py-8">
+      <div className="max-w-2xl mx-auto py-8" style={{ perspective: 1100 }}>
         <motion.div
-          initial={{ opacity: 0, y: 18, scale: 0.98 }}
+          initial={{ opacity: 0, y: 18, scale: 0.97 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
           className="bg-plum-card border border-crimson/60 rounded-3xl p-8 sm:p-10 text-center space-y-6"
         >
-          <motion.div
-            initial={{ scale: 0.6, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ duration: 0.4, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-            className="w-16 h-16 rounded-full bg-burgundy text-crimson-bright flex items-center justify-center mx-auto"
-          >
-            <CheckCircle2 className="w-8 h-8" />
-          </motion.div>
+          {/* Verification Halo Ring + Checkmark */}
+          <div className="relative w-16 h-16 mx-auto flex items-center justify-center">
+            <motion.span
+              aria-hidden="true"
+              initial={{ scale: 0.7, opacity: 0.65 }}
+              animate={{ scale: 1.55, opacity: 0 }}
+              transition={{ duration: 0.8, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+              className="absolute inset-0 rounded-full border border-crimson"
+            />
+            <motion.div
+              initial={{ scale: 0.65, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ duration: 0.38, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+              className="w-16 h-16 rounded-full bg-burgundy border border-crimson/60 text-crimson-bright flex items-center justify-center"
+            >
+              <CheckCircle2 className="w-8 h-8" />
+            </motion.div>
+          </div>
 
           <div>
             <span className="text-xs font-mono uppercase tracking-[0.2em] text-crimson-bright">
@@ -167,36 +177,69 @@ export function BookingPage() {
             </p>
           </div>
 
-          <div className="p-5 rounded-2xl bg-charcoal border border-white/10 text-left space-y-3 text-sm">
-            <div className="flex justify-between">
-              <span className="text-ink-secondary">Attendee</span>
-              <span className="text-white font-medium">{confirmedBooking.customerName}</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-ink-secondary">Ticket Tier</span>
-              <span className="text-white font-medium">
-                {confirmedBooking.tierName} × {confirmedBooking.quantity}
+          {/* Unfolding Digital Pass Celebration Card */}
+          <motion.div
+            initial={{ opacity: 0, y: 16, rotateX: -12 }}
+            animate={{ opacity: 1, y: 0, rotateX: 0 }}
+            transition={{ duration: 0.52, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
+            className="relative overflow-hidden rounded-2xl bg-charcoal border border-crimson/50 text-left shadow-[0_14px_30px_rgba(0,0,0,0.45)]"
+          >
+            <div
+              aria-hidden="true"
+              className="vybe-crimson-sweep-once pointer-events-none absolute inset-y-0 -left-1/2 w-[85%] z-10"
+            />
+            <div className="p-4 sm:p-5 bg-burgundy/55 border-b border-dashed border-white/15 flex items-center justify-between gap-4">
+              <div className="flex items-center gap-3 min-w-0">
+                <SmartImage
+                  src={confirmedBooking.image}
+                  alt={confirmedBooking.eventTitle}
+                  className="w-11 h-11 rounded-xl shrink-0 border border-white/15"
+                />
+                <div className="min-w-0">
+                  <p className="text-[10px] font-mono uppercase tracking-widest text-crimson-bright">
+                    Digital Pass Issued
+                  </p>
+                  <p className="font-display text-sm sm:text-base font-bold text-white truncate">
+                    {confirmedBooking.eventTitle}
+                  </p>
+                </div>
+              </div>
+              <span className="px-2.5 py-1 rounded-full bg-crimson text-white text-[10px] font-mono font-bold uppercase shrink-0">
+                {confirmedBooking.tierName}
               </span>
             </div>
-            <div className="flex justify-between">
-              <span className="text-ink-secondary">Total</span>
-              <span className="font-mono font-bold text-crimson-bright">
-                {formatPrice(confirmedBooking.totalAmount)}
-              </span>
+
+            <div className="p-5 space-y-3 text-sm">
+              <div className="flex justify-between">
+                <span className="text-ink-secondary">Attendee</span>
+                <span className="text-white font-medium">{confirmedBooking.customerName}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-ink-secondary">Tickets</span>
+                <span className="text-white font-medium">
+                  {confirmedBooking.tierName} × {confirmedBooking.quantity}
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-ink-secondary">Total</span>
+                <span className="font-mono font-bold text-crimson-bright">
+                  {formatPrice(confirmedBooking.totalAmount)}
+                </span>
+              </div>
             </div>
-          </div>
+          </motion.div>
 
           <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
             <Link
               to="/app/tickets"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-crimson hover:bg-crimson-hover text-white text-sm font-semibold transition-colors"
+              className="group vybe-btn-interactive inline-flex items-center gap-2 px-6 py-3 rounded-full bg-crimson hover:bg-crimson-hover text-white text-sm font-semibold"
             >
               <Ticket className="w-4 h-4" />
               <span>View Digital Tickets</span>
             </Link>
             <Link
               to="/app/my-bookings"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-crimson text-white text-sm font-semibold hover:bg-crimson/20 transition-colors"
+              className="vybe-btn-interactive inline-flex items-center gap-2 px-6 py-3 rounded-full border border-crimson text-white text-sm font-semibold hover:bg-crimson/20"
             >
               <span>Go to My Bookings</span>
             </Link>
@@ -269,10 +312,10 @@ export function BookingPage() {
                     key={tier.id}
                     type="button"
                     onClick={() => setBookingDraft((prev) => ({ ...prev, tierId: tier.id }))}
-                    className={`p-4 rounded-xl border-2 text-left transition-all ${
+                    className={`vybe-btn-interactive p-4 rounded-xl border-2 text-left transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson ${
                       active
                         ? 'bg-burgundy/65 border-crimson'
-                        : 'bg-plum border-white/10 hover:border-white/30'
+                        : 'bg-plum border-white/10 hover:border-crimson/65 hover:bg-burgundy/25 hover:-translate-y-0.5'
                     }`}
                   >
                     <div className="flex justify-between items-center">
@@ -296,7 +339,7 @@ export function BookingPage() {
                     setBookingDraft((prev) => ({ ...prev, quantity: Math.max(1, quantity - 1) }))
                   }
                   aria-label="Decrease ticket quantity"
-                  className="w-8 h-8 rounded-full border border-white/20 flex items-center justify-center text-white hover:border-crimson hover:bg-crimson transition-colors"
+                  className="vybe-btn-interactive w-8 h-8 rounded-full border border-white/20 flex items-center justify-center text-white hover:border-crimson hover:bg-crimson focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson"
                 >
                   <Minus className="w-3.5 h-3.5" />
                 </button>
@@ -309,7 +352,7 @@ export function BookingPage() {
                     setBookingDraft((prev) => ({ ...prev, quantity: Math.min(8, quantity + 1) }))
                   }
                   aria-label="Increase ticket quantity"
-                  className="w-8 h-8 rounded-full border border-white/20 flex items-center justify-center text-white hover:border-crimson hover:bg-crimson transition-colors"
+                  className="vybe-btn-interactive w-8 h-8 rounded-full border border-white/20 flex items-center justify-center text-white hover:border-crimson hover:bg-crimson focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson"
                 >
                   <Plus className="w-3.5 h-3.5" />
                 </button>

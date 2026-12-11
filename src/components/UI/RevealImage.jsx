@@ -1,6 +1,6 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import { SmartImage } from './SmartImage';
-import { EASE_EDITORIAL } from '../../utils/motion';
+import { DURATION_MEDIA, EASE_EDITORIAL, VIEWPORT_ONCE } from '../../utils/motion';
 
 /**
  * Editorial masked photographic reveal with subtle scale settle.
@@ -12,33 +12,38 @@ export function RevealImage({
   imgClassName = '',
   eager = false,
   delay = 0,
+  motionStyle = 'detail',
 }) {
   const prefersReduced = useReducedMotion();
-
-  if (prefersReduced) {
-    return (
-      <div className={`overflow-hidden ${className}`}>
-        <SmartImage src={src} alt={alt} eager={eager} className={`w-full h-full ${imgClassName}`} />
-      </div>
-    );
-  }
+  const motionClass = motionStyle === 'cinematic'
+    ? 'vybe-image-cinematic'
+    : motionStyle === 'detail-left'
+      ? 'vybe-image-detail-left'
+      : motionStyle === 'detail-right'
+        ? 'vybe-image-detail-right'
+        : 'vybe-image-detail';
 
   return (
     <motion.div
-      initial={{ clipPath: 'inset(10% 0% 0% 0%)', opacity: 0.7 }}
-      whileInView={{ clipPath: 'inset(0% 0% 0% 0%)', opacity: 1 }}
-      viewport={{ once: true, amount: 0.2 }}
-      transition={{ duration: 0.85, delay, ease: EASE_EDITORIAL }}
-      className={`overflow-hidden ${className}`}
+      initial={prefersReduced ? false : { clipPath: 'inset(8% 0% 0% 0%)', opacity: 0.78 }}
+      whileInView={prefersReduced ? undefined : { clipPath: 'inset(0% 0% 0% 0%)', opacity: 1 }}
+      viewport={VIEWPORT_ONCE}
+      transition={{ duration: DURATION_MEDIA, delay, ease: EASE_EDITORIAL }}
+      className={`vybe-photo-frame group/photo overflow-hidden ${className}`}
     >
       <motion.div
-        initial={{ scale: 1.08 }}
-        whileInView={{ scale: 1 }}
-        viewport={{ once: true, amount: 0.2 }}
-        transition={{ duration: 1.05, delay, ease: EASE_EDITORIAL }}
-        className="w-full h-full"
+        initial={prefersReduced ? false : { scale: 1.06 }}
+        whileInView={prefersReduced ? undefined : { scale: 1 }}
+        viewport={VIEWPORT_ONCE}
+        transition={{ duration: DURATION_MEDIA, delay, ease: EASE_EDITORIAL }}
+        className="w-full h-full will-change-transform"
       >
-        <SmartImage src={src} alt={alt} eager={eager} className={`w-full h-full ${imgClassName}`} />
+        <SmartImage
+          src={src}
+          alt={alt}
+          eager={eager}
+          className={`w-full h-full ${motionClass} ${imgClassName}`}
+        />
       </motion.div>
     </motion.div>
   );

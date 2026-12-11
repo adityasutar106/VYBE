@@ -60,7 +60,7 @@ export function LoginPage() {
               src="https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?auto=format&fit=crop&w=1000&q=80"
               alt="Stage lights and festival crowd"
               eager
-              className="absolute inset-0 w-full h-full opacity-55"
+              className="absolute inset-0 w-full h-full opacity-55 vybe-image-cinematic"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[#1B1B1D] via-[#500B20]/50 to-transparent" />
 
