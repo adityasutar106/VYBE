@@ -10,26 +10,37 @@ import {
   Calendar,
   MapPin,
   ArrowRight,
+  AlertCircle,
 } from 'lucide-react';
-import { EVENTS } from '../../data/events';
 import { useAuth } from '../../context/AuthContext';
 import { useAppData } from '../../context/AppDataContext';
 import { SmartImage } from '../../components/UI/SmartImage';
+import { ApiErrorState } from '../../components/UI/ApiErrorState';
 import { formatDate, formatPrice } from '../../utils/formatters';
 
 export function BookingPage() {
   const { user } = useAuth();
-  const { bookingDraft, setBookingDraft, createBooking } = useAppData();
+  const {
+    isSeedMode,
+    events,
+    eventsLoading,
+    eventsError,
+    retryLoadEvents,
+    bookingDraft,
+    setBookingDraft,
+    createBooking,
+  } = useAppData();
 
   const selectedEvent = useMemo(
-    () => EVENTS.find((e) => e.id === bookingDraft.eventId) || EVENTS[0],
-    [bookingDraft.eventId]
+    () => events.find((e) => e.id === bookingDraft.eventId) || events[0] || null,
+    [events, bookingDraft.eventId]
   );
 
   const selectedTier = useMemo(
     () =>
-      selectedEvent.ticketTiers.find((t) => t.id === bookingDraft.tierId) ||
-      selectedEvent.ticketTiers[0],
+      selectedEvent?.ticketTiers?.find((t) => t.id === bookingDraft.tierId) ||
+      selectedEvent?.ticketTiers?.[0] ||
+      null,
     [selectedEvent, bookingDraft.tierId]
   );
 
@@ -37,8 +48,39 @@ export function BookingPage() {
   const [customerEmail, setCustomerEmail] = useState(user?.email || '');
   const [customerPhone, setCustomerPhone] = useState(user?.phone || '');
   const [errors, setErrors] = useState({});
+  const [submitError, setSubmitError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [confirmedBooking, setConfirmedBooking] = useState(null);
+
+  if (eventsError) {
+    return <ApiErrorState title="Unable to load event catalog" message={eventsError} onRetry={retryLoadEvents} />;
+  }
+
+  if (eventsLoading) {
+    return (
+      <div className="space-y-6 animate-pulse">
+        <div className="h-28 rounded-2xl bg-surface-elevated" />
+        <div className="h-80 rounded-2xl bg-surface-elevated" />
+      </div>
+    );
+  }
+
+  if (!selectedEvent || !selectedTier) {
+    return (
+      <div className="bg-surface-elevated border border-edge rounded-3xl p-12 text-center space-y-4">
+        <h1 className="font-display text-2xl font-bold text-white">No events available for booking</h1>
+        <p className="text-sm text-ink-secondary">
+          Return to Discover Events once your backend or seed catalog has active listings.
+        </p>
+        <Link
+          to="/app/discover"
+          className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-crimson text-white text-sm font-semibold"
+        >
+          Go to Discover Events
+        </Link>
+      </div>
+    );
+  }
 
   const quantity = bookingDraft.quantity || 1;
   const unitPrice = selectedTier.price;
@@ -47,16 +89,17 @@ export function BookingPage() {
   const totalAmount = subtotal + serviceFee;
 
   const handleEventSwitch = (eventId) => {
-    const ev = EVENTS.find((item) => item.id === eventId) || EVENTS[0];
+    const ev = events.find((item) => item.id === eventId) || events[0];
     setBookingDraft({
       eventId: ev.id,
-      tierId: ev.ticketTiers[0].id,
+      tierId: ev.ticketTiers?.[0]?.id || '',
       quantity: 1,
     });
   };
 
   const handleConfirmBooking = async (e) => {
     e.preventDefault();
+    setSubmitError('');
     const nextErrors = {};
     if (customerName.trim().length < 2) nextErrors.customerName = 'Full name is required.';
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail.trim())) {
@@ -86,6 +129,8 @@ export function BookingPage() {
         customerPhone: customerPhone.trim(),
       });
       setConfirmedBooking(booking);
+    } catch (err) {
+      setSubmitError(err.message || 'Could not complete booking.');
     } finally {
       setSubmitting(false);
     }
@@ -111,14 +156,14 @@ export function BookingPage() {
 
           <div>
             <span className="text-xs font-mono uppercase tracking-[0.2em] text-crimson-bright">
-              Simulated Booking Confirmed
+              {isSeedMode ? 'Simulated Booking Confirmed' : 'Booking Confirmed'}
             </span>
             <h1 className="font-display text-3xl font-bold text-white mt-2">
               You&apos;re going to {confirmedBooking.eventTitle}!
             </h1>
             <p className="mt-2 text-sm text-ink-secondary">
               Booking ID <span className="font-mono text-white">{confirmedBooking.id}</span> has
-              been saved to your mock booking history and digital ticket vault.
+              been saved to your booking history and digital ticket vault.
             </p>
           </div>
 
@@ -134,7 +179,7 @@ export function BookingPage() {
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-ink-secondary">Simulated Total</span>
+              <span className="text-ink-secondary">Total</span>
               <span className="font-mono font-bold text-crimson-bright">
                 {formatPrice(confirmedBooking.totalAmount)}
               </span>
@@ -172,14 +217,26 @@ export function BookingPage() {
         </p>
       </div>
 
-      <div className="p-4 rounded-2xl bg-burgundy/40 border border-crimson/50 flex items-start gap-3">
-        <ShieldAlert className="w-5 h-5 text-crimson-bright shrink-0 mt-0.5" />
-        <div className="text-xs sm:text-sm text-white">
-          <span className="font-semibold">Simulated Checkout Environment:</span> No real payment
-          gateway is integrated. Confirming generates a mock booking record and decorative digital
-          ticket inside your browser storage.
+      {isSeedMode && (
+        <div className="p-4 rounded-2xl bg-burgundy/40 border border-crimson/50 flex items-start gap-3">
+          <ShieldAlert className="w-5 h-5 text-crimson-bright shrink-0 mt-0.5" />
+          <div className="text-xs sm:text-sm text-white">
+            <span className="font-semibold">Simulated Checkout Environment:</span> No real payment
+            gateway is integrated. Confirming generates a mock booking record and decorative digital
+            ticket inside your browser storage.
+          </div>
         </div>
-      </div>
+      )}
+
+      {submitError && (
+        <div
+          role="alert"
+          className="p-4 rounded-2xl bg-burgundy/70 border border-crimson flex items-start gap-3 text-sm text-white"
+        >
+          <AlertCircle className="w-5 h-5 text-crimson-bright shrink-0 mt-0.5" />
+          <span>{submitError}</span>
+        </div>
+      )}
 
       <form onSubmit={handleConfirmBooking} noValidate className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         <div className="lg:col-span-7 space-y-6">
@@ -196,7 +253,7 @@ export function BookingPage() {
                 onChange={(e) => handleEventSwitch(e.target.value)}
                 className="w-full px-4 py-3 rounded-xl bg-charcoal border border-white/15 text-sm text-white focus:outline-none focus:border-crimson"
               >
-                {EVENTS.map((ev) => (
+                {events.map((ev) => (
                   <option key={ev.id} value={ev.id}>
                     {ev.title} — {formatDate(ev.date)} ({ev.city})
                   </option>
@@ -352,7 +409,9 @@ export function BookingPage() {
               <span className="font-mono text-white">{formatPrice(serviceFee)}</span>
             </div>
             <div className="pt-3 border-t border-white/15 flex justify-between items-baseline">
-              <span className="font-display font-bold text-white">Total (Simulated)</span>
+              <span className="font-display font-bold text-white">
+                {isSeedMode ? 'Total (Simulated)' : 'Total'}
+              </span>
               <span className="font-display text-2xl font-bold text-crimson-bright">
                 {formatPrice(totalAmount)}
               </span>
@@ -364,7 +423,13 @@ export function BookingPage() {
             disabled={submitting}
             className="w-full inline-flex items-center justify-center gap-2 py-3.5 rounded-full bg-crimson hover:bg-crimson-hover text-white font-semibold text-sm disabled:opacity-60 transition-colors"
           >
-            <span>{submitting ? 'Confirming Reservation...' : 'Confirm Simulated Booking'}</span>
+            <span>
+              {submitting
+                ? 'Confirming Reservation...'
+                : isSeedMode
+                ? 'Confirm Simulated Booking'
+                : 'Confirm Booking'}
+            </span>
             <ArrowRight className="w-4 h-4" />
           </button>
         </aside>

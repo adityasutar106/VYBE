@@ -1,24 +1,16 @@
-import { API_ENDPOINTS, simulateNetworkDelay } from './api';
-
-const AUTH_USER_KEY = 'vybe_mock_user';
-const AUTH_TOKEN_KEY = 'vybe_auth_token';
-const REGISTERED_USERS_KEY = 'vybe_registered_users';
-
-const DEFAULT_DEMO_USER = {
-  id: 'usr-01',
-  fullName: 'Aditya Sharma',
-  email: 'aditya@vybe.demo',
-  phone: '+91 98204 51120',
-  city: 'Mumbai',
-  memberSince: '2026',
-  bio: 'Electronic music enthusiast, product builder, and frequent summit attendee.',
-  preferences: ['Music', 'Festivals', 'Technology', 'Arts & Culture'],
-  avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=300&q=80',
-};
+import { SEED_DEMO_USER } from '../data/seedBookings.js';
+import {
+  API_CONFIG,
+  API_ENDPOINTS,
+  STORAGE_KEYS,
+  simulateNetworkDelay,
+} from '../config/api.js';
+import { apiClient } from './apiClient.js';
 
 function getRegisteredUsers() {
+  if (typeof window === 'undefined') return [];
   try {
-    const raw = localStorage.getItem(REGISTERED_USERS_KEY);
+    const raw = localStorage.getItem(STORAGE_KEYS.REGISTERED_USERS);
     return raw ? JSON.parse(raw) : [];
   } catch {
     return [];
@@ -26,29 +18,47 @@ function getRegisteredUsers() {
 }
 
 /**
- * Auth Service (Mock Authentication)
- * Proposed backend endpoints:
- *   POST /api/auth/login
- *   POST /api/auth/register
+ * Authentication Service
+ * Mode A: Simulated browser-local auth with demo account
+ * Mode B: Live REST calls to POST /auth/login, POST /auth/register, POST /auth/forgot-password
  */
 export const authService = {
   getCurrentUser() {
+    if (typeof window === 'undefined') return null;
     try {
-      const raw = localStorage.getItem(AUTH_USER_KEY);
-      return raw ? JSON.parse(raw) : null;
+      const raw = localStorage.getItem(STORAGE_KEYS.AUTH_USER);
+      const token = localStorage.getItem(STORAGE_KEYS.AUTH_TOKEN);
+      if (!raw || !token) return null;
+      return JSON.parse(raw);
     } catch {
       return null;
     }
   },
 
-  async login({ email, password, rememberMe = true }) {
-    void API_ENDPOINTS.AUTH_LOGIN;
-    await simulateNetworkDelay(350);
+  async login({ email, password, rememberMe = true }, { seedOverride } = {}) {
+    const useSeed = seedOverride ?? API_CONFIG.enableSeedData;
 
     if (!email || !password) {
       throw new Error('Please enter both email and password.');
     }
 
+    if (!useSeed) {
+      const res = await apiClient.post(API_ENDPOINTS.AUTH_LOGIN, {
+        email: email.trim().toLowerCase(),
+        password,
+        rememberMe,
+      });
+      const user = res?.user || res;
+      const token = res?.token || res?.accessToken;
+      if (!token) {
+        throw new Error('Authentication response did not include an access token.');
+      }
+      localStorage.setItem(STORAGE_KEYS.AUTH_USER, JSON.stringify(user));
+      localStorage.setItem(STORAGE_KEYS.AUTH_TOKEN, token);
+      return user;
+    }
+
+    await simulateNetworkDelay(280);
     const normalizedEmail = email.trim().toLowerCase();
     const registered = getRegisteredUsers();
     const foundRegistered = registered.find((u) => u.email.toLowerCase() === normalizedEmail);
@@ -58,21 +68,20 @@ export const authService = {
         throw new Error('Incorrect password. Please try again.');
       }
       const { password: _pw, ...safeUser } = foundRegistered;
-      localStorage.setItem(AUTH_USER_KEY, JSON.stringify(safeUser));
-      localStorage.setItem(AUTH_TOKEN_KEY, `mock-jwt-${safeUser.id}`);
+      localStorage.setItem(STORAGE_KEYS.AUTH_USER, JSON.stringify(safeUser));
+      localStorage.setItem(STORAGE_KEYS.AUTH_TOKEN, `mock-jwt-${safeUser.id}`);
       return safeUser;
     }
 
-    // Allow demo credentials OR any valid email + >=6 char password in mock preview mode
     if (password.length < 6) {
       throw new Error('Password must be at least 6 characters.');
     }
 
     const user =
-      normalizedEmail === DEFAULT_DEMO_USER.email
-        ? DEFAULT_DEMO_USER
+      normalizedEmail === SEED_DEMO_USER.email
+        ? SEED_DEMO_USER
         : {
-            ...DEFAULT_DEMO_USER,
+            ...SEED_DEMO_USER,
             id: `usr-${Date.now()}`,
             fullName: email
               .split('@')[0]
@@ -81,15 +90,31 @@ export const authService = {
             email: normalizedEmail,
           };
 
-    const storage = rememberMe ? localStorage : localStorage;
-    storage.setItem(AUTH_USER_KEY, JSON.stringify(user));
-    storage.setItem(AUTH_TOKEN_KEY, `mock-jwt-${user.id}`);
+    localStorage.setItem(STORAGE_KEYS.AUTH_USER, JSON.stringify(user));
+    localStorage.setItem(STORAGE_KEYS.AUTH_TOKEN, `mock-jwt-${user.id}`);
     return user;
   },
 
-  async register({ fullName, email, phone, password }) {
-    void API_ENDPOINTS.AUTH_REGISTER;
-    await simulateNetworkDelay(400);
+  async register({ fullName, email, phone, password }, { seedOverride } = {}) {
+    const useSeed = seedOverride ?? API_CONFIG.enableSeedData;
+
+    if (!useSeed) {
+      const res = await apiClient.post(API_ENDPOINTS.AUTH_REGISTER, {
+        fullName: fullName.trim(),
+        email: email.trim().toLowerCase(),
+        phone: phone.trim(),
+        password,
+      });
+      const user = res?.user || res;
+      const token = res?.token || res?.accessToken;
+      if (token) {
+        localStorage.setItem(STORAGE_KEYS.AUTH_TOKEN, token);
+      }
+      localStorage.setItem(STORAGE_KEYS.AUTH_USER, JSON.stringify(user));
+      return user;
+    }
+
+    await simulateNetworkDelay(320);
 
     const normalizedEmail = email.trim().toLowerCase();
     const existing = getRegisteredUsers();
@@ -107,30 +132,40 @@ export const authService = {
       memberSince: '2026',
       bio: 'Exploring extraordinary live experiences on VYBE.',
       preferences: ['Music', 'Festivals', 'Technology'],
-      avatar: DEFAULT_DEMO_USER.avatar,
+      avatar: SEED_DEMO_USER.avatar,
       password,
     };
 
-    localStorage.setItem(REGISTERED_USERS_KEY, JSON.stringify([...existing, newUser]));
+    localStorage.setItem(STORAGE_KEYS.REGISTERED_USERS, JSON.stringify([...existing, newUser]));
     const { password: _pw, ...safeUser } = newUser;
-    localStorage.setItem(AUTH_USER_KEY, JSON.stringify(safeUser));
-    localStorage.setItem(AUTH_TOKEN_KEY, `mock-jwt-${safeUser.id}`);
+    localStorage.setItem(STORAGE_KEYS.AUTH_USER, JSON.stringify(safeUser));
+    localStorage.setItem(STORAGE_KEYS.AUTH_TOKEN, `mock-jwt-${safeUser.id}`);
     return safeUser;
   },
 
-  async requestPasswordReset(email) {
-    await simulateNetworkDelay(300);
+  async requestPasswordReset(email, { seedOverride } = {}) {
+    const useSeed = seedOverride ?? API_CONFIG.enableSeedData;
+
     if (!email || !email.includes('@')) {
       throw new Error('Enter a valid email address.');
     }
+
+    if (!useSeed) {
+      return apiClient.post(API_ENDPOINTS.AUTH_FORGOT_PASSWORD, {
+        email: email.trim().toLowerCase(),
+      });
+    }
+
+    await simulateNetworkDelay(260);
     return {
       sent: true,
-      message: `Mock reset instructions prepared for ${email}. (No email server connected in frontend preview.)`,
+      message: `Mock reset instructions prepared for ${email}. (No email server connected in seed mode.)`,
     };
   },
 
   logout() {
-    localStorage.removeItem(AUTH_USER_KEY);
-    localStorage.removeItem(AUTH_TOKEN_KEY);
+    if (typeof window === 'undefined') return;
+    localStorage.removeItem(STORAGE_KEYS.AUTH_USER);
+    localStorage.removeItem(STORAGE_KEYS.AUTH_TOKEN);
   },
 };

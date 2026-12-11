@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { Calendar, MapPin, User, Info, ArrowUpRight, ChevronDown } from 'lucide-react';
 import { useAppData } from '../../context/AppDataContext';
 import { SmartImage } from '../../components/UI/SmartImage';
+import { ApiErrorState } from '../../components/UI/ApiErrorState';
 import { formatDate } from '../../utils/formatters';
 import { EASE_EDITORIAL } from '../../utils/motion';
 
@@ -33,7 +34,7 @@ function DecorativeQrPlaceholder({ seed }) {
 }
 
 export function TicketsPage() {
-  const { bookings } = useAppData();
+  const { bookings, bookingsLoading, bookingsError, retryLoadBookings } = useAppData();
   const activePasses = bookings.filter((b) => b.bookingStatus !== 'Cancelled');
   const [expandedPassId, setExpandedPassId] = useState(null);
 
@@ -67,7 +68,14 @@ export function TicketsPage() {
         </p>
       </div>
 
-      {activePasses.length === 0 ? (
+      {bookingsError ? (
+        <ApiErrorState title="Unable to load digital tickets" message={bookingsError} onRetry={retryLoadBookings} />
+      ) : bookingsLoading ? (
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+          <div className="h-72 rounded-3xl animate-pulse bg-surface-elevated" />
+          <div className="h-72 rounded-3xl animate-pulse bg-surface-elevated" />
+        </div>
+      ) : activePasses.length === 0 ? (
         <div className="bg-plum-card border border-white/10 rounded-3xl p-12 text-center space-y-3">
           <p className="font-display text-xl font-bold text-white">No active digital tickets.</p>
           <p className="text-sm text-ink-secondary">

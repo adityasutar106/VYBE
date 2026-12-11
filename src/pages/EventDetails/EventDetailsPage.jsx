@@ -20,6 +20,7 @@ import { eventService } from '../../services/eventService';
 import { useAppData } from '../../context/AppDataContext';
 import { SmartImage } from '../../components/UI/SmartImage';
 import { EventCard } from '../../components/EventCard/EventCard';
+import { ApiErrorState } from '../../components/UI/ApiErrorState';
 import { formatDate, formatPrice } from '../../utils/formatters';
 import { EASE_EDITORIAL } from '../../utils/motion';
 
@@ -43,27 +44,37 @@ export function EventDetailsPage() {
   const [event, setEvent] = useState(null);
   const [related, setRelated] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+  const [retryTick, setRetryTick] = useState(0);
   const [selectedTierId, setSelectedTierId] = useState('');
   const [quantity, setQuantity] = useState(1);
 
   useEffect(() => {
     let active = true;
     setLoading(true);
-    eventService.getEventById(id).then(async (found) => {
-      if (!active) return;
-      setEvent(found);
-      if (found) {
-        setSelectedTierId(found.ticketTiers[0]?.id || '');
-        setQuantity(1);
-        const rel = await eventService.getRelatedEvents(found.id, found.category, 2);
-        if (active) setRelated(rel);
-      }
-      setLoading(false);
-    });
+    setLoadError('');
+    eventService
+      .getEventById(id)
+      .then(async (found) => {
+        if (!active) return;
+        setEvent(found);
+        if (found) {
+          setSelectedTierId(found.ticketTiers?.[0]?.id || '');
+          setQuantity(1);
+          const rel = await eventService.getRelatedEvents(found.id, found.category, 2);
+          if (active) setRelated(rel);
+        }
+        setLoading(false);
+      })
+      .catch((err) => {
+        if (!active) return;
+        setLoadError(err.message || 'Unable to load event details.');
+        setLoading(false);
+      });
     return () => {
       active = false;
     };
-  }, [id]);
+  }, [id, retryTick]);
 
   useEffect(() => {
     if (!loading && location.hash === '#tickets') {
@@ -77,6 +88,16 @@ export function EventDetailsPage() {
         <div className="h-80 rounded-3xl bg-plum-card" />
         <div className="h-40 rounded-2xl bg-plum-card" />
       </div>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <ApiErrorState
+        title="Could not load event"
+        message={loadError}
+        onRetry={() => setRetryTick((t) => t + 1)}
+      />
     );
   }
 

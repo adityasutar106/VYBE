@@ -8,8 +8,8 @@ import { SmartImage } from '../../components/UI/SmartImage';
 import { EASE_EDITORIAL } from '../../utils/motion';
 
 export function LoginPage() {
-  const { login, authLoading } = useAuth();
-  const { showToast } = useAppData();
+  const { login, authLoading, sessionExpiredNotice, clearSessionExpiredNotice } = useAuth();
+  const { isSeedMode, showToast } = useAppData();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -36,6 +36,7 @@ export function LoginPage() {
     }
 
     try {
+      clearSessionExpiredNotice();
       await login({ email, password, rememberMe });
       showToast('Welcome back to VYBE');
       navigate(redirectTo, { replace: true });
@@ -88,25 +89,29 @@ export function LoginPage() {
                 Enter your credentials to access your VYBE dashboard.
               </p>
 
-              {infoMessage && (
+              {(infoMessage || sessionExpiredNotice) && (
                 <div className="mt-5 p-3.5 rounded-xl bg-burgundy/60 border border-crimson/50 text-xs text-white">
-                  {infoMessage}
+                  {sessionExpiredNotice
+                    ? 'Your previous session expired. Please sign in again.'
+                    : infoMessage}
                 </div>
               )}
 
-              <div className="mt-6 p-3.5 rounded-xl bg-charcoal border border-white/10 flex items-center justify-between gap-3">
-                <div className="text-xs text-ink-secondary">
-                  <span className="text-white font-semibold block">Mock Demo Preview</span>
-                  <span>Use demo account or any email (6+ char password)</span>
+              {isSeedMode && (
+                <div className="mt-6 p-3.5 rounded-xl bg-charcoal border border-white/10 flex items-center justify-between gap-3">
+                  <div className="text-xs text-ink-secondary">
+                    <span className="text-white font-semibold block">Mock Demo Preview</span>
+                    <span>Use demo account or any email (6+ char password)</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={fillDemoAccount}
+                    className="shrink-0 px-3 py-1.5 rounded-lg bg-plum hover:bg-crimson text-white text-xs font-semibold transition-colors"
+                  >
+                    Fill Demo
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={fillDemoAccount}
-                  className="shrink-0 px-3 py-1.5 rounded-lg bg-plum hover:bg-crimson text-white text-xs font-semibold transition-colors"
-                >
-                  Fill Demo
-                </button>
-              </div>
+              )}
 
               {error && (
                 <div

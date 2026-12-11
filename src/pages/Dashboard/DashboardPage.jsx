@@ -14,16 +14,24 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useAppData } from '../../context/AppDataContext';
-import { EVENTS } from '../../data/events';
 import { EventCard } from '../../components/EventCard/EventCard';
 import { SmartImage } from '../../components/UI/SmartImage';
 import { AnimatedCounter } from '../../components/UI/AnimatedCounter';
+import { ApiErrorState } from '../../components/UI/ApiErrorState';
 import { formatDate, formatPrice } from '../../utils/formatters';
 import { EASE_EDITORIAL } from '../../utils/motion';
 
 export function DashboardPage() {
   const { user } = useAuth();
-  const { bookings, savedEventIds } = useAppData();
+  const {
+    events,
+    eventsError,
+    retryLoadEvents,
+    bookings,
+    bookingsError,
+    retryLoadBookings,
+    savedEventIds,
+  } = useAppData();
 
   const upcomingBookings = bookings.filter((b) => b.bookingStatus === 'Upcoming');
   const completedBookings = bookings.filter((b) => b.bookingStatus === 'Completed');
@@ -60,7 +68,7 @@ export function DashboardPage() {
     }));
   }, [bookings]);
 
-  const recommendedEvents = EVENTS.filter((ev) =>
+  const recommendedEvents = events.filter((ev) =>
     user?.preferences?.length ? user.preferences.includes(ev.category) : ev.featured
   ).slice(0, 2);
 
@@ -195,7 +203,13 @@ export function DashboardPage() {
               </Link>
             </div>
 
-            {bookings.length === 0 ? (
+            {bookingsError ? (
+              <ApiErrorState
+                title="Unable to load bookings"
+                message={bookingsError}
+                onRetry={retryLoadBookings}
+              />
+            ) : bookings.length === 0 ? (
               <div className="py-10 text-center text-sm text-ink-secondary">
                 No bookings yet. Explore upcoming events to reserve your first ticket.
               </div>
@@ -373,11 +387,23 @@ export function DashboardPage() {
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {recommendedEvents.map((ev, idx) => (
-            <EventCard key={ev.id} event={ev} mode="app" index={idx} />
-          ))}
-        </div>
+        {eventsError ? (
+          <ApiErrorState
+            title="Unable to load recommended events"
+            message={eventsError}
+            onRetry={retryLoadEvents}
+          />
+        ) : recommendedEvents.length === 0 ? (
+          <div className="bg-surface border border-edge rounded-2xl p-8 text-center text-sm text-ink-secondary">
+            No recommended events available right now.
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {recommendedEvents.map((ev, idx) => (
+              <EventCard key={ev.id} event={ev} mode="app" index={idx} />
+            ))}
+          </div>
+        )}
       </section>
     </div>
   );

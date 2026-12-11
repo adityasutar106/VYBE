@@ -2,12 +2,13 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Instagram, Twitter, Linkedin, Youtube, Mail, Phone, MapPin, X } from 'lucide-react';
 import { BrandLogo } from '../UI/BrandLogo';
-import { CATEGORIES } from '../../data/categories';
+import { useAppData } from '../../context/AppDataContext';
 import { useAuth } from '../../context/AuthContext';
 
 export function PublicFooter() {
   const [legalModal, setLegalModal] = useState(null);
   const { isAuthenticated } = useAuth();
+  const { categories } = useAppData();
 
   return (
     <footer className="bg-surface border-t border-edge pt-16 pb-10">
@@ -104,7 +105,7 @@ export function PublicFooter() {
               Event Categories
             </h3>
             <ul className="grid grid-cols-2 gap-x-4 gap-y-2.5 text-sm text-ink-secondary">
-              {CATEGORIES.map((cat) => (
+              {categories.map((cat) => (
                 <li key={cat.id}>
                   <Link
                     to={isAuthenticated ? `/app/discover?category=${encodeURIComponent(cat.slug)}` : '/login'}

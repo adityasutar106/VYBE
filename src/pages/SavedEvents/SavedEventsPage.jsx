@@ -1,12 +1,12 @@
 import { Link } from 'react-router-dom';
 import { Compass, HeartOff } from 'lucide-react';
-import { EVENTS } from '../../data/events';
 import { useAppData } from '../../context/AppDataContext';
 import { EventCard } from '../../components/EventCard/EventCard';
+import { ApiErrorState } from '../../components/UI/ApiErrorState';
 
 export function SavedEventsPage() {
-  const { savedEventIds } = useAppData();
-  const savedEvents = EVENTS.filter((ev) => savedEventIds.includes(ev.id));
+  const { events, eventsLoading, eventsError, retryLoadEvents, savedEventIds } = useAppData();
+  const savedEvents = events.filter((ev) => savedEventIds.includes(ev.id));
 
   return (
     <div className="space-y-8">
@@ -29,7 +29,14 @@ export function SavedEventsPage() {
         </Link>
       </div>
 
-      {savedEvents.length === 0 ? (
+      {eventsError ? (
+        <ApiErrorState message={eventsError} onRetry={retryLoadEvents} />
+      ) : eventsLoading ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div className="h-80 rounded-2xl animate-pulse bg-surface-elevated" />
+          <div className="h-80 rounded-2xl animate-pulse bg-surface-elevated" />
+        </div>
+      ) : savedEvents.length === 0 ? (
         <div className="bg-plum-card border border-white/10 rounded-3xl py-16 px-6 text-center space-y-4">
           <div className="w-12 h-12 rounded-full bg-plum text-ink-secondary flex items-center justify-center mx-auto">
             <HeartOff className="w-5 h-5" />

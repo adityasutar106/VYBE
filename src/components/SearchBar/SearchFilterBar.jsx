@@ -1,5 +1,5 @@
 import { Search, MapPin, Calendar, SlidersHorizontal, RotateCcw } from 'lucide-react';
-import { CATEGORIES } from '../../data/categories';
+import { useAppData } from '../../context/AppDataContext';
 
 export function SearchFilterBar({
   filters,
@@ -7,6 +7,7 @@ export function SearchFilterBar({
   onReset,
   totalCount,
 }) {
+  const { categories } = useAppData();
   const cities = ['All', 'Mumbai', 'Bengaluru', 'New Delhi', 'Hyderabad', 'Pune'];
 
   return (
@@ -85,7 +86,7 @@ export function SearchFilterBar({
           >
             All Categories
           </button>
-          {CATEGORIES.map((cat) => (
+          {categories.map((cat) => (
             <button
               key={cat.id}
               type="button"

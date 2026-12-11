@@ -16,11 +16,33 @@ import { MagneticButton } from '../../components/UI/MagneticButton';
 import { OpeningIntro } from '../../components/UI/OpeningIntro';
 import { SectionHeader } from '../../components/UI/SectionHeader';
 import { EventCard } from '../../components/EventCard/EventCard';
-import { EVENTS } from '../../data/events';
-import { CATEGORIES } from '../../data/categories';
-import { HOW_IT_WORKS } from '../../data/experiences';
+import { ApiErrorState } from '../../components/UI/ApiErrorState';
+import { useAppData } from '../../context/AppDataContext';
 import { useAuth } from '../../context/AuthContext';
 import { EASE_EDITORIAL } from '../../utils/motion';
+
+gsap.registerPlugin(ScrollTrigger);
+
+const HOW_IT_WORKS_STEPS = [
+  {
+    step: '01',
+    title: 'Discover your event',
+    description:
+      'Browse curated collections across music, tech, culture, and workshops. Filter by city, date, and vibe in seconds.',
+  },
+  {
+    step: '02',
+    title: 'Secure your tickets',
+    description:
+      'Compare General, VIP, and Exclusive tiers with transparent pricing and instant booking confirmation.',
+  },
+  {
+    step: '03',
+    title: 'Experience the moment',
+    description:
+      'Access your digital tickets anytime in your VYBE vault, show up effortlessly, and remember the night.',
+  },
+];
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -35,6 +57,7 @@ const MARQUEE_ITEMS = [
 
 export function HomePage() {
   const { isAuthenticated } = useAuth();
+  const { events, eventsLoading, eventsError, retryLoadEvents, categories } = useAppData();
   const pageRef = useRef(null);
 
   const [activeCategoryIdx, setActiveCategoryIdx] = useState(0);
@@ -42,8 +65,8 @@ export function HomePage() {
   const [newsletterError, setNewsletterError] = useState('');
   const [newsletterSubscribed, setNewsletterSubscribed] = useState(false);
 
-  const previewEvents = EVENTS.slice(0, 6);
-  const activeCategory = CATEGORIES[activeCategoryIdx] || CATEGORIES[0];
+  const previewEvents = events.slice(0, 6);
+  const activeCategory = categories[activeCategoryIdx] || categories[0] || null;
 
   useEffect(() => {
     if (!pageRef.current) return;
@@ -216,7 +239,7 @@ export function HomePage() {
               >
                 <span>
                   {isAuthenticated
-                    ? `All ${EVENTS.length} Events`
+                    ? `All ${events.length} Events`
                     : 'Sign in for full discovery'}
                 </span>
                 <ArrowUpRight className="w-4 h-4" />
@@ -224,16 +247,37 @@ export function HomePage() {
             }
           />
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
-            {previewEvents.map((event, idx) => (
-              <EventCard
-                key={event.id}
-                event={event}
-                mode={isAuthenticated ? 'app' : 'preview'}
-                index={idx}
-              />
-            ))}
-          </div>
+          {eventsError ? (
+            <ApiErrorState
+              title="Unable to load upcoming events"
+              message={eventsError}
+              onRetry={retryLoadEvents}
+            />
+          ) : eventsLoading ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
+              {Array.from({ length: 4 }).map((_, idx) => (
+                <div key={idx} className="h-96 rounded-2xl bg-surface-elevated animate-pulse" />
+              ))}
+            </div>
+          ) : previewEvents.length === 0 ? (
+            <div className="bg-surface-elevated border border-edge rounded-2xl p-12 text-center space-y-2">
+              <p className="font-display text-xl font-bold text-white">No upcoming events available</p>
+              <p className="text-sm text-ink-secondary">
+                Check back shortly or connect your backend API to view live event listings.
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
+              {previewEvents.map((event, idx) => (
+                <EventCard
+                  key={event.id}
+                  event={event}
+                  mode={isAuthenticated ? 'app' : 'preview'}
+                  index={idx}
+                />
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
@@ -326,89 +370,97 @@ export function HomePage() {
             description="Select a category to preview the atmosphere—from warehouse electronics to architectural workshops."
           />
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-            <div className="lg:col-span-6 divide-y divide-edge border-y border-edge">
-              {CATEGORIES.map((cat, idx) => {
-                const active = idx === activeCategoryIdx;
-                return (
-                  <button
-                    key={cat.id}
-                    type="button"
-                    onMouseEnter={() => setActiveCategoryIdx(idx)}
-                    onFocus={() => setActiveCategoryIdx(idx)}
-                    onClick={() => setActiveCategoryIdx(idx)}
-                    className={`w-full py-4 px-3.5 flex items-center justify-between gap-4 text-left transition-colors ${
-                      active
-                        ? 'bg-burgundy/55 text-white border-l-4 border-crimson'
-                        : 'text-ink-secondary hover:text-white'
-                    }`}
-                  >
-                    <div className="flex items-baseline gap-4 min-w-0">
-                      <span className="font-mono text-xs text-crimson-bright shrink-0">
-                        {String(idx + 1).padStart(2, '0')}
-                      </span>
-                      <span className="font-display text-lg sm:text-xl font-bold truncate">
-                        {cat.name}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-3 shrink-0">
-                      <span className="text-xs font-mono text-ink-muted hidden sm:inline">
-                        {cat.eventCount} events
-                      </span>
-                      <ArrowRight
-                        className={`w-4 h-4 transition-transform duration-200 ${
-                          active ? 'translate-x-1 text-crimson-bright' : 'opacity-40'
-                        }`}
-                      />
-                    </div>
-                  </button>
-                );
-              })}
+          {categories.length === 0 ? (
+            <div className="bg-surface-elevated border border-edge rounded-2xl p-10 text-center text-sm text-ink-secondary">
+              No event categories available.
             </div>
+          ) : (
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+              <div className="lg:col-span-6 divide-y divide-edge border-y border-edge">
+                {categories.map((cat, idx) => {
+                  const active = idx === activeCategoryIdx;
+                  return (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      onMouseEnter={() => setActiveCategoryIdx(idx)}
+                      onFocus={() => setActiveCategoryIdx(idx)}
+                      onClick={() => setActiveCategoryIdx(idx)}
+                      className={`w-full py-4 px-3.5 flex items-center justify-between gap-4 text-left transition-colors ${
+                        active
+                          ? 'bg-burgundy/55 text-white border-l-4 border-crimson'
+                          : 'text-ink-secondary hover:text-white'
+                      }`}
+                    >
+                      <div className="flex items-baseline gap-4 min-w-0">
+                        <span className="font-mono text-xs text-crimson-bright shrink-0">
+                          {String(idx + 1).padStart(2, '0')}
+                        </span>
+                        <span className="font-display text-lg sm:text-xl font-bold truncate">
+                          {cat.name}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-3 shrink-0">
+                        <span className="text-xs font-mono text-ink-muted hidden sm:inline">
+                          {cat.eventCount} events
+                        </span>
+                        <ArrowRight
+                          className={`w-4 h-4 transition-transform duration-200 ${
+                            active ? 'translate-x-1 text-crimson-bright' : 'opacity-40'
+                          }`}
+                        />
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
 
-            <div className="lg:col-span-6">
-              <Link
-                to={
-                  isAuthenticated
-                    ? `/app/discover?category=${encodeURIComponent(activeCategory.slug)}`
-                    : '/login'
-                }
-                className="group block relative aspect-[4/3] rounded-2xl overflow-hidden bg-surface-elevated border border-edge"
-              >
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={activeCategory.id}
-                    initial={{ opacity: 0.35, scale: 1.02 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0.35 }}
-                    transition={{ duration: 0.35, ease: EASE_EDITORIAL }}
-                    className="absolute inset-0"
+              {activeCategory && (
+                <div className="lg:col-span-6">
+                  <Link
+                    to={
+                      isAuthenticated
+                        ? `/app/discover?category=${encodeURIComponent(activeCategory.slug)}`
+                        : '/login'
+                    }
+                    className="group block relative aspect-[4/3] rounded-2xl overflow-hidden bg-surface-elevated border border-edge"
                   >
-                    <SmartImage
-                      src={activeCategory.image}
-                      alt={activeCategory.name}
-                      className="w-full h-full group-hover:scale-[1.03] transition-transform duration-700"
-                    />
-                  </motion.div>
-                </AnimatePresence>
-                <div className="absolute inset-0 bg-gradient-to-t from-[#1B1B1D] via-[#1B1B1D]/35 to-transparent" />
+                    <AnimatePresence mode="wait">
+                      <motion.div
+                        key={activeCategory.id}
+                        initial={{ opacity: 0.35, scale: 1.02 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0.35 }}
+                        transition={{ duration: 0.35, ease: EASE_EDITORIAL }}
+                        className="absolute inset-0"
+                      >
+                        <SmartImage
+                          src={activeCategory.image}
+                          alt={activeCategory.name}
+                          className="w-full h-full group-hover:scale-[1.03] transition-transform duration-700"
+                        />
+                      </motion.div>
+                    </AnimatePresence>
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#1B1B1D] via-[#1B1B1D]/35 to-transparent" />
 
-                <div className="absolute inset-x-0 bottom-0 p-6 sm:p-8 flex items-end justify-between gap-4">
-                  <div>
-                    <h3 className="font-display text-2xl sm:text-3xl font-bold text-white">
-                      {activeCategory.name}
-                    </h3>
-                    <p className="mt-1 text-sm text-ink-secondary max-w-md">
-                      {activeCategory.tagline}
-                    </p>
-                  </div>
-                  <span className="w-10 h-10 rounded-full bg-crimson text-white flex items-center justify-center shrink-0">
-                    <ArrowUpRight className="w-4 h-4" />
-                  </span>
+                    <div className="absolute inset-x-0 bottom-0 p-6 sm:p-8 flex items-end justify-between gap-4">
+                      <div>
+                        <h3 className="font-display text-2xl sm:text-3xl font-bold text-white">
+                          {activeCategory.name}
+                        </h3>
+                        <p className="mt-1 text-sm text-ink-secondary max-w-md">
+                          {activeCategory.tagline}
+                        </p>
+                      </div>
+                      <span className="w-10 h-10 rounded-full bg-crimson text-white flex items-center justify-center shrink-0">
+                        <ArrowUpRight className="w-4 h-4" />
+                      </span>
+                    </div>
+                  </Link>
                 </div>
-              </Link>
+              )}
             </div>
-          </div>
+          )}
         </div>
       </section>
 
@@ -423,7 +475,7 @@ export function HomePage() {
           />
 
           <div className="gsap-steps-strip grid grid-cols-1 md:grid-cols-3 gap-8">
-            {HOW_IT_WORKS.map((step) => (
+            {HOW_IT_WORKS_STEPS.map((step) => (
               <div
                 key={step.step}
                 className="gsap-step-item pt-6 border-t-2 border-crimson/70 space-y-3"

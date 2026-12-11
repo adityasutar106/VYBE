@@ -1,33 +1,31 @@
 import { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { bookingService } from '../services/bookingService';
 import { userService } from '../services/userService';
-import { EVENTS } from '../data/events';
+import { eventService } from '../services/eventService';
+import { categoryService } from '../services/categoryService';
+import { API_CONFIG } from '../config/api';
 
 const AppDataContext = createContext(null);
 
 export function AppDataProvider({ children }) {
+  const [events, setEvents] = useState([]);
+  const [eventsLoading, setEventsLoading] = useState(true);
+  const [eventsError, setEventsError] = useState('');
+
+  const [categories, setCategories] = useState([]);
+  const [categoriesLoading, setCategoriesLoading] = useState(true);
+
   const [bookings, setBookings] = useState([]);
   const [bookingsLoading, setBookingsLoading] = useState(true);
+  const [bookingsError, setBookingsError] = useState('');
+
   const [savedEventIds, setSavedEventIds] = useState(() => userService.getSavedEventIds());
   const [bookingDraft, setBookingDraft] = useState({
-    eventId: EVENTS[0].id,
-    tierId: EVENTS[0].ticketTiers[0].id,
+    eventId: '',
+    tierId: '',
     quantity: 1,
   });
   const [toasts, setToasts] = useState([]);
-
-  useEffect(() => {
-    let mounted = true;
-    bookingService.getBookings().then((data) => {
-      if (mounted) {
-        setBookings(data);
-        setBookingsLoading(false);
-      }
-    });
-    return () => {
-      mounted = false;
-    };
-  }, []);
 
   const showToast = useCallback((message, type = 'success') => {
     const id = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
@@ -41,17 +39,85 @@ export function AppDataProvider({ children }) {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
 
+  const loadEvents = useCallback(async () => {
+    setEventsLoading(true);
+    setEventsError('');
+    try {
+      const data = await eventService.getEvents();
+      setEvents(data);
+      if (data.length > 0) {
+        setBookingDraft((prev) =>
+          prev.eventId
+            ? prev
+            : {
+                eventId: data[0].id,
+                tierId: data[0].ticketTiers?.[0]?.id || '',
+                quantity: 1,
+              }
+        );
+      }
+    } catch (err) {
+      setEvents([]);
+      setEventsError(err.message || 'Unable to load events from the server.');
+    } finally {
+      setEventsLoading(false);
+    }
+  }, []);
+
+  const loadCategories = useCallback(async () => {
+    setCategoriesLoading(true);
+    try {
+      const data = await categoryService.getCategories();
+      setCategories(data);
+    } catch {
+      setCategories([]);
+    } finally {
+      setCategoriesLoading(false);
+    }
+  }, []);
+
+  const loadBookings = useCallback(async () => {
+    setBookingsLoading(true);
+    setBookingsError('');
+    try {
+      const data = await bookingService.getBookings();
+      setBookings(data);
+    } catch (err) {
+      setBookings([]);
+      setBookingsError(err.message || 'Unable to load bookings.');
+    } finally {
+      setBookingsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadEvents();
+    loadCategories();
+    loadBookings();
+    if (!API_CONFIG.enableSeedData) {
+      userService
+        .fetchSavedEventIds()
+        .then((ids) => setSavedEventIds(ids))
+        .catch(() => setSavedEventIds([]));
+    }
+  }, [loadEvents, loadCategories, loadBookings]);
+
   const toggleSavedEvent = useCallback(
-    (eventId, eventTitle) => {
-      const { savedIds, isSaved } = userService.toggleSavedEvent(eventId);
-      setSavedEventIds(savedIds);
-      showToast(
-        isSaved
-          ? `Saved ${eventTitle || 'event'} to your collection`
-          : `Removed ${eventTitle || 'event'} from saved`,
-        isSaved ? 'success' : 'info'
-      );
-      return isSaved;
+    async (eventId, eventTitle) => {
+      try {
+        const { savedIds, isSaved } = await userService.toggleSavedEvent(eventId);
+        setSavedEventIds(savedIds);
+        showToast(
+          isSaved
+            ? `Saved ${eventTitle || 'event'} to your collection`
+            : `Removed ${eventTitle || 'event'} from saved`,
+          isSaved ? 'success' : 'info'
+        );
+        return isSaved;
+      } catch (err) {
+        showToast(err.message || 'Could not update saved events', 'info');
+        return false;
+      }
     },
     [showToast]
   );
@@ -83,8 +149,17 @@ export function AppDataProvider({ children }) {
   return (
     <AppDataContext.Provider
       value={{
+        isSeedMode: API_CONFIG.enableSeedData,
+        events,
+        eventsLoading,
+        eventsError,
+        retryLoadEvents: loadEvents,
+        categories,
+        categoriesLoading,
         bookings,
         bookingsLoading,
+        bookingsError,
+        retryLoadBookings: loadBookings,
         savedEventIds,
         toggleSavedEvent,
         isEventSaved,

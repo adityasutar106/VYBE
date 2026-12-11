@@ -3,12 +3,11 @@ import { useNavigate } from 'react-router-dom';
 import { Save, LogOut, CheckCircle2, Bell, Shield } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useAppData } from '../../context/AppDataContext';
-import { CATEGORIES } from '../../data/categories';
 import { SmartImage } from '../../components/UI/SmartImage';
 
 export function ProfilePage() {
   const { user, updateProfile, logout } = useAuth();
-  const { showToast } = useAppData();
+  const { categories, isSeedMode, showToast } = useAppData();
   const navigate = useNavigate();
 
   const [form, setForm] = useState({
@@ -176,7 +175,7 @@ export function ProfilePage() {
             Preferred Event Categories
           </span>
           <div className="flex flex-wrap gap-2">
-            {CATEGORIES.map((cat) => {
+            {categories.map((cat) => {
               const selected = form.preferences.includes(cat.slug);
               return (
                 <button
@@ -224,7 +223,9 @@ export function ProfilePage() {
         <div className="pt-2 flex flex-wrap items-center justify-between gap-4">
           <p className="text-xs text-ink-muted flex items-center gap-1.5">
             <Shield className="w-3.5 h-3.5 text-crimson-bright" />
-            Stored locally for frontend prototype; API-ready via GET/PUT /api/users/profile.
+            {isSeedMode
+              ? 'Stored locally in seed mode; API-ready via PUT /users/profile.'
+              : 'Synced with backend profile endpoint (PUT /users/profile).'}
           </p>
           <button
             type="submit"

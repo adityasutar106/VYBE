@@ -3,12 +3,13 @@ import { Link } from 'react-router-dom';
 import { Calendar, MapPin, Ticket, XCircle, ArrowUpRight } from 'lucide-react';
 import { useAppData } from '../../context/AppDataContext';
 import { SmartImage } from '../../components/UI/SmartImage';
+import { ApiErrorState } from '../../components/UI/ApiErrorState';
 import { formatDate, formatPrice } from '../../utils/formatters';
 
 const STATUS_TABS = ['All', 'Upcoming', 'Completed', 'Cancelled'];
 
 export function MyBookingsPage() {
-  const { bookings, cancelBooking } = useAppData();
+  const { bookings, bookingsLoading, bookingsError, retryLoadBookings, cancelBooking } = useAppData();
   const [activeTab, setActiveTab] = useState('All');
 
   const filtered =
@@ -60,7 +61,14 @@ export function MyBookingsPage() {
         })}
       </div>
 
-      {filtered.length === 0 ? (
+      {bookingsError ? (
+        <ApiErrorState title="Unable to load bookings" message={bookingsError} onRetry={retryLoadBookings} />
+      ) : bookingsLoading ? (
+        <div className="space-y-4">
+          <div className="h-32 rounded-2xl animate-pulse bg-surface-elevated" />
+          <div className="h-32 rounded-2xl animate-pulse bg-surface-elevated" />
+        </div>
+      ) : filtered.length === 0 ? (
         <div className="bg-plum-card border border-white/10 rounded-3xl p-12 text-center space-y-3">
           <p className="font-display text-xl font-bold text-white">
             No {activeTab.toLowerCase()} bookings.

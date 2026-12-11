@@ -10,12 +10,12 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import { eventService } from '../../services/eventService';
-import { EVENTS } from '../../data/events';
-import { CATEGORIES } from '../../data/categories';
+import { useAppData } from '../../context/AppDataContext';
 import { SearchFilterBar } from '../../components/SearchBar/SearchFilterBar';
 import { EventCard } from '../../components/EventCard/EventCard';
 import { CategoryCard } from '../../components/CategoryCard/CategoryCard';
 import { SmartImage } from '../../components/UI/SmartImage';
+import { ApiErrorState } from '../../components/UI/ApiErrorState';
 import { formatDate, formatPrice } from '../../utils/formatters';
 import { EASE_EDITORIAL } from '../../utils/motion';
 
@@ -33,14 +33,18 @@ export function DiscoverPage() {
   const showCategoriesView = searchParams.get('view') === 'categories';
   const carouselRef = useRef(null);
 
+  const { events: catalogEvents, categories } = useAppData();
+
   const [filters, setFilters] = useState(() => ({
     ...DEFAULT_FILTERS,
     query: searchParams.get('q') || '',
     category: searchParams.get('category') || 'All',
   }));
 
-  const [events, setEvents] = useState(EVENTS);
-  const [loading, setLoading] = useState(false);
+  const [events, setEvents] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     const urlCategory = searchParams.get('category');
@@ -57,16 +61,26 @@ export function DiscoverPage() {
   useEffect(() => {
     let active = true;
     setLoading(true);
-    eventService.getEvents(filters).then((res) => {
-      if (active) {
-        setEvents(res);
-        setLoading(false);
-      }
-    });
+    setError('');
+    eventService
+      .getEvents(filters)
+      .then((res) => {
+        if (active) {
+          setEvents(res);
+          setLoading(false);
+        }
+      })
+      .catch((err) => {
+        if (active) {
+          setEvents([]);
+          setError(err.message || 'Unable to load events.');
+          setLoading(false);
+        }
+      });
     return () => {
       active = false;
     };
-  }, [filters]);
+  }, [filters, reloadKey]);
 
   const handleFilterChange = useCallback((key, value) => {
     setFilters((prev) => ({ ...prev, [key]: value }));
@@ -82,8 +96,8 @@ export function DiscoverPage() {
     carouselRef.current.scrollBy({ left: dir * 340, behavior: 'smooth' });
   };
 
-  const featuredEvent = EVENTS[0];
-  const trendingStrip = EVENTS.slice(1, 7);
+  const featuredEvent = catalogEvents[0] || events[0] || null;
+  const trendingStrip = catalogEvents.slice(1, 7);
 
   return (
     <div className="space-y-8">
@@ -118,123 +132,131 @@ export function DiscoverPage() {
                 : 'bg-plum-card text-ink-secondary hover:text-white border border-white/10'
             }`}
           >
-            All Categories ({CATEGORIES.length})
+            All Categories ({categories.length})
           </button>
         </div>
       </div>
 
       {showCategoriesView ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {CATEGORIES.map((cat, idx) => (
-            <CategoryCard key={cat.id} category={cat} index={idx} />
-          ))}
-        </div>
+        categories.length === 0 ? (
+          <div className="bg-surface-elevated border border-edge rounded-3xl p-12 text-center text-sm text-ink-secondary">
+            No categories available from the server.
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {categories.map((cat, idx) => (
+              <CategoryCard key={cat.id} category={cat} index={idx} />
+            ))}
+          </div>
+        )
       ) : (
         <>
-          {/* Dominant Featured Spotlight Banner */}
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, ease: EASE_EDITORIAL }}
-            className="relative rounded-3xl overflow-hidden border border-white/15 min-h-[260px] flex items-end group"
-          >
-            <SmartImage
-              src={featuredEvent.bannerImage}
-              alt={featuredEvent.title}
-              eager
-              className="absolute inset-0 w-full h-full group-hover:scale-[1.03] transition-transform duration-700"
-            />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#1B1B1D] via-[#1B1B1D]/80 to-transparent" />
-
-            <div className="relative z-10 p-6 sm:p-8 max-w-2xl">
-              <span className="font-mono text-xs text-crimson-bright mb-2 block">
-                Featured Spotlight · {featuredEvent.category}
-              </span>
-              <h2 className="font-display text-2xl sm:text-3xl font-bold text-white">
-                {featuredEvent.title}
-              </h2>
-              <div className="mt-2 flex flex-wrap items-center gap-4 text-xs text-ink-secondary">
-                <span className="inline-flex items-center gap-1.5">
-                  <Calendar className="w-3.5 h-3.5 text-crimson-bright" />
-                  {formatDate(featuredEvent.date)}
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <MapPin className="w-3.5 h-3.5 text-crimson-bright" />
-                  {featuredEvent.venue}, {featuredEvent.city}
-                </span>
-                <span className="font-mono text-white font-semibold">
-                  From {formatPrice(featuredEvent.price)}
-                </span>
-              </div>
-              <Link
-                to={`/app/events/${featuredEvent.id}`}
-                className="mt-4 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-crimson hover:bg-crimson-hover text-white text-xs font-semibold transition-colors"
-              >
-                <span>View Featured Event</span>
-                <ArrowUpRight className="w-3.5 h-3.5" />
-              </Link>
-            </div>
-          </motion.div>
-
-          {/* Trending Horizontal Carousel */}
-          <section className="space-y-3">
-            <div className="flex items-center justify-between">
-              <h2 className="font-display text-lg font-bold text-white">
-                Editor&apos;s Picks Across Cities
-              </h2>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => scrollCarousel(-1)}
-                  aria-label="Scroll picks left"
-                  className="w-8 h-8 rounded-full border border-white/20 flex items-center justify-center text-white hover:border-crimson hover:bg-crimson transition-colors"
-                >
-                  <ChevronLeft className="w-4 h-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => scrollCarousel(1)}
-                  aria-label="Scroll picks right"
-                  className="w-8 h-8 rounded-full border border-white/20 flex items-center justify-center text-white hover:border-crimson hover:bg-crimson transition-colors"
-                >
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
-
-            <div
-              ref={carouselRef}
-              className="flex gap-4 overflow-x-auto pb-2 snap-x snap-mandatory"
+          {featuredEvent && (
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, ease: EASE_EDITORIAL }}
+              className="relative rounded-3xl overflow-hidden border border-edge min-h-[260px] flex items-end group"
             >
-              {trendingStrip.map((item) => (
+              <SmartImage
+                src={featuredEvent.bannerImage}
+                alt={featuredEvent.title}
+                eager
+                className="absolute inset-0 w-full h-full group-hover:scale-[1.03] transition-transform duration-700"
+              />
+              <div className="absolute inset-0 bg-gradient-to-r from-[#1B1B1D] via-[#1B1B1D]/80 to-transparent" />
+
+              <div className="relative z-10 p-6 sm:p-8 max-w-2xl">
+                <span className="font-mono text-xs text-crimson-bright mb-2 block">
+                  Featured Spotlight · {featuredEvent.category}
+                </span>
+                <h2 className="font-display text-2xl sm:text-3xl font-bold text-white">
+                  {featuredEvent.title}
+                </h2>
+                <div className="mt-2 flex flex-wrap items-center gap-4 text-xs text-ink-secondary">
+                  <span className="inline-flex items-center gap-1.5">
+                    <Calendar className="w-3.5 h-3.5 text-crimson-bright" />
+                    {formatDate(featuredEvent.date)}
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <MapPin className="w-3.5 h-3.5 text-crimson-bright" />
+                    {featuredEvent.venue}, {featuredEvent.city}
+                  </span>
+                  <span className="font-mono text-white font-semibold">
+                    From {formatPrice(featuredEvent.price)}
+                  </span>
+                </div>
                 <Link
-                  key={item.id}
-                  to={`/app/events/${item.id}`}
-                  className="snap-start shrink-0 w-72 sm:w-80 rounded-2xl overflow-hidden bg-plum border border-white/10 hover:border-crimson transition-colors group"
+                  to={`/app/events/${featuredEvent.id}`}
+                  className="mt-4 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-crimson hover:bg-crimson-hover text-white text-xs font-semibold transition-colors"
                 >
-                  <div className="relative h-36 overflow-hidden">
-                    <SmartImage
-                      src={item.image}
-                      alt={item.title}
-                      className="w-full h-full group-hover:scale-105 transition-transform duration-500"
-                    />
-                  </div>
-                  <div className="p-4">
-                    <div className="flex items-center justify-between text-[11px] font-mono mb-1">
-                      <span className="text-crimson-bright">{item.category}</span>
-                      <span className="text-ink-secondary">{formatDate(item.date)}</span>
-                    </div>
-                    <h3 className="font-display text-sm font-bold text-white truncate">
-                      {item.title}
-                    </h3>
-                    <p className="text-xs text-ink-secondary truncate mt-1">
-                      {item.city} · From {formatPrice(item.price)}
-                    </p>
-                  </div>
+                  <span>View Featured Event</span>
+                  <ArrowUpRight className="w-3.5 h-3.5" />
                 </Link>
-              ))}
-            </div>
-          </section>
+              </div>
+            </motion.div>
+          )}
+
+          {trendingStrip.length > 0 && (
+            <section className="space-y-3">
+              <div className="flex items-center justify-between">
+                <h2 className="font-display text-lg font-bold text-white">
+                  Editor&apos;s Picks Across Cities
+                </h2>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => scrollCarousel(-1)}
+                    aria-label="Scroll picks left"
+                    className="w-8 h-8 rounded-full border border-white/20 flex items-center justify-center text-white hover:border-crimson hover:bg-crimson transition-colors"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => scrollCarousel(1)}
+                    aria-label="Scroll picks right"
+                    className="w-8 h-8 rounded-full border border-white/20 flex items-center justify-center text-white hover:border-crimson hover:bg-crimson transition-colors"
+                  >
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+
+              <div
+                ref={carouselRef}
+                className="flex gap-4 overflow-x-auto pb-2 snap-x snap-mandatory"
+              >
+                {trendingStrip.map((item) => (
+                  <Link
+                    key={item.id}
+                    to={`/app/events/${item.id}`}
+                    className="snap-start shrink-0 w-72 sm:w-80 rounded-2xl overflow-hidden bg-plum border border-edge hover:border-crimson transition-colors group"
+                  >
+                    <div className="relative h-36 overflow-hidden">
+                      <SmartImage
+                        src={item.image}
+                        alt={item.title}
+                        className="w-full h-full group-hover:scale-105 transition-transform duration-500"
+                      />
+                    </div>
+                    <div className="p-4">
+                      <div className="flex items-center justify-between text-[11px] font-mono mb-1">
+                        <span className="text-crimson-bright">{item.category}</span>
+                        <span className="text-ink-secondary">{formatDate(item.date)}</span>
+                      </div>
+                      <h3 className="font-display text-sm font-bold text-white truncate">
+                        {item.title}
+                      </h3>
+                      <p className="text-xs text-ink-secondary truncate mt-1">
+                        {item.city} · From {formatPrice(item.price)}
+                      </p>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </section>
+          )}
 
           <SearchFilterBar
             filters={filters}
@@ -243,7 +265,13 @@ export function DiscoverPage() {
             totalCount={events.length}
           />
 
-          {loading ? (
+          {error ? (
+            <ApiErrorState
+              title="Could not load events"
+              message={error}
+              onRetry={() => setReloadKey((k) => k + 1)}
+            />
+          ) : loading ? (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {Array.from({ length: 4 }).map((_, idx) => (
                 <div
